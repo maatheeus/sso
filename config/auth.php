@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Models\User;
 
 return [
@@ -63,8 +65,9 @@ return [
 
     'providers' => [
         'users' => [
-            'driver' => 'eloquent',
+            'driver' => 'legacy',
             'model' => env('AUTH_MODEL', User::class),
+            'salt' => env('LEGACY_PASSWORD_SALT', ''),
         ],
 
         // 'users' => [
