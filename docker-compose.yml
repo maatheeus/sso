@@ -1,4 +1,20 @@
+
 services:
+
+  # ─── Frontend (Vite Dev Server) ───────────────────────────────────────────────
+  vite:
+    image: node:20-alpine
+    container_name: sso_vite
+    working_dir: /var/www
+    volumes:
+      - .:/var/www
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    ports:
+      - "5173:5173"
+    networks:
+      - sso_network
+    depends_on:
+      - app
 
   # ─── Application (PHP 8.4-FPM) ───────────────────────────────────────────────
   app:

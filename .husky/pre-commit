@@ -1,0 +1,17 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+# Run Pint only on staged PHP files (added or modified)
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=AM | grep -E '\.php$')
+
+if [ -n "$STAGED_FILES" ]; then
+    echo "Running Pint on staged PHP files..."
+    ./vendor/bin/pint $STAGED_FILES
+    if [ $? -ne 0 ]; then
+        echo "\033[0;31mPint found code style issues. Please fix them before committing.\033[0m"
+        exit 1
+    fi
+fi
+
+exit 0
+

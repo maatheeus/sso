@@ -2,6 +2,38 @@
     "preset": "laravel",
     "rules": {
         "ordered_imports": true,
-        "no_unused_imports": true
+        "no_unused_imports": true,
+        "binary_operator_spaces": {
+            "default": "align_single_space_minimal"
+        },
+        "array_syntax": true,
+        "short_array_syntax": true,
+        "array_indentation": true,
+        "trailing_comma_in_multiline": true,
+        "class_attributes_separation": {
+            "elements": ["const", "property", "method"]
+        },
+        "declare_strict_types": true,
+        "no_superfluous_phpdoc_tags": true,
+        "phpdoc_align": true,
+        "phpdoc_order": true,
+        "phpdoc_separation": true,
+        "phpdoc_summary": true,
+        "phpdoc_var_without_name": true,
+        "single_import_per_statement": true,
+        "single_trait_insert_per_statement": true,
+        "single_quote": true,
+        "no_empty_statement": true,
+        "no_extra_blank_lines": true,
+        "no_trailing_whitespace": true,
+        "no_whitespace_in_blank_line": true,
+        "return_type_declaration": true,
+        "strict_comparison": true,
+        "strict_param": true,
+        "ternary_to_null_coalescing": true,
+        "types_spaces": true,
+        "visibility_required": {
+            "elements": ["const", "property", "method"]
+        }
     }
 }
