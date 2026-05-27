@@ -7,12 +7,8 @@
             "default": "align_single_space_minimal"
         },
         "array_syntax": true,
-        "short_array_syntax": true,
         "array_indentation": true,
         "trailing_comma_in_multiline": true,
-        "class_attributes_separation": {
-            "elements": ["const", "property", "method"]
-        },
         "declare_strict_types": true,
         "no_superfluous_phpdoc_tags": true,
         "phpdoc_align": true,
