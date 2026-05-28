@@ -4,7 +4,9 @@
         SSO Moderno
     </div>
     <div class="flex items-center gap-3">
-        <span class="font-medium"><i class="fa-solid fa-user-circle mr-1"></i>{{ auth()->user()->name ?? auth()->user()->login }}</span>
+        @if(auth()->check())
+            <span class="font-medium"><i class="fa-solid fa-user-circle mr-1"></i>{{ auth()->user()->name ?? auth()->user()->login }}</span>
+        @endif
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="bg-white/10 hover:bg-white/20 px-3 py-1 rounded flex items-center gap-1 text-sm">

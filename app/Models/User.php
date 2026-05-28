@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-//
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -16,15 +15,24 @@ use Illuminate\Notifications\Notifiable;
 #[Hidden(['senha', 'remember_token'])]
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
     protected $table = 'usuarios';
     public $timestamps = false;
-
     protected $primaryKey = 'id';
     public $incrementing = true;
     protected $keyType = 'int';
+
+    protected $fillable = [
+        'nome',
+        'login',
+        'email',
+        'celular',
+        'acessarSistemas',
+        'status',
+        'grupo_id',
+        'created',
+    ];
 
     public function getAuthIdentifierName(): string
     {
@@ -36,18 +44,12 @@ class User extends Authenticatable
         return $this->senha;
     }
 
-    /**
-     * Ignore 'password' key to prevent it from being set and marked dirty.
-     */
     public function fill(array $attributes): static
     {
         unset($attributes['password']);
         return parent::fill($attributes);
     }
 
-    /**
-     * Prevent any update to the 'password' field.
-     */
     public function save(array $options = []): bool
     {
         if (array_key_exists('password', $this->getDirty())) {
@@ -56,23 +58,20 @@ class User extends Authenticatable
         return parent::save($options);
     }
 
-    /**
-     * Prevent updating the remember token for legacy users.
-     */
     public function setRememberToken($value): void
     {
         // No-op: do not update remember token
     }
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
         ];
+    }
+
+    public function group()
+    {
+        return $this->belongsTo(GroupInforgeneses::class, 'grupo_id');
     }
 }
