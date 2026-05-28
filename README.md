@@ -7,52 +7,108 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
-## About Laravel
+# SSO (Single Sign-On) - Inforgeneses
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Este projeto é um sistema de autenticação centralizada (SSO) desenvolvido em Laravel 13+ e PHP 8+, seguindo boas práticas de SOLID, Clean Code e arquitetura moderna. Ele provê autenticação, gerenciamento de usuários, integração com outros sistemas, e utiliza TailwindCSS para o frontend.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Principais Tecnologias
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **PHP 8.4+**
+- **Laravel 13+**
+- **MySQL** (banco principal)
+- **Redis** (cache e sessões)
+- **TailwindCSS** (estilização)
+- **Pint** (padronização de código)
+- **Docker** (ambiente de desenvolvimento)
 
-## Learning Laravel
+## Como subir o projeto
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1. **Pré-requisitos:**
+   - Docker e Docker Compose
+   - Make (opcional, mas recomendado)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+2. **Clone o repositório:**
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone <repo-url>
+cd sso
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+3. **Configuração do ambiente:**
 
-## Contributing
+- Copie o arquivo `.env.example` para `.env` e ajuste as variáveis se necessário.
+- O arquivo `.env.example` já está pronto para uso local com Docker.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+cp .env.example .env
+```
 
-## Code of Conduct
+4. **Suba os containers:**
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+make up
+```
 
-## Security Vulnerabilities
+Ou diretamente:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+docker-compose up -d
+```
 
-## License
+5. **Instale as dependências:**
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+docker-compose exec app composer install
+```
+
+6. **Gere a chave da aplicação:**
+
+```bash
+docker-compose exec app php artisan key:generate
+```
+
+7. **Execute as migrations:**
+
+```bash
+docker-compose exec app php artisan migrate
+```
+
+8. **Importe o dump do banco:**
+
+```bash
+docker-compose exec db mysql -u<user> -p<password> sso < inforgeneses44_dump.sql
+```
+
+9. **Acesse o sistema:**
+
+- O sistema estará disponível em [http://localhost:8000](http://localhost:8000)
+
+## Funcionalidades
+
+- Login centralizado por nome de usuário e senha (criptografia compatível com sistemas legados)
+- CRUD de usuários com validação, geração automática de senha, confirmação e cópia
+- Gerenciamento de grupos (GroupInforgeneses)
+- Painéis responsivos e navegação moderna
+- Cache otimizado para dados de grupos
+- Sessões e cache em Redis
+- Padronização automática de código com Pint
+- Pré-commit hook para garantir qualidade do código
+
+## Estrutura de Documentação
+
+- [docs/password.md](docs/password.md): Detalhes sobre a geração de senha
+- [docs/pint.md](docs/pint.md): Uso e configuração do Pint
+- [docs/pre-commit.md](docs/pre-commit.md): Como funciona o pré-commit
+- [docs/cache.md](docs/cache.md): Estratégias de cache
+- [docs/groups.md](docs/groups.md): Gerenciamento de grupos
+
+## Scripts Úteis
+
+- `make up` - Sobe os containers
+- `make down` - Para os containers
+- `make pint` - Executa o Pint
+- `make test` - Executa os testes
+
+## Contato
+
+Dúvidas ou sugestões: matheushenrique@inforgeneses.com.br
