@@ -3,92 +3,90 @@
 @section('content')
     @if(session('success'))
         <div class="mb-4">
-            <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
+            <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-green-700" role="alert">
                 <span class="block sm:inline">{{ session('success') }}</span>
             </div>
         </div>
     @endif
-    @include('components.breadcrumb', [
-        'items' => [
-            ['label' => 'Usuários', 'url' => route('users.index'), 'icon' => 'fa-solid fa-users'],
-        ]
-    ])
 <div class="flex flex-col gap-6">
-    <div class="bg-white rounded-lg shadow flex items-center justify-between px-6 py-4 mb-2 border border-gray-200">
-        <h1 class="text-xl font-bold text-gray-800 flex items-center gap-2">
-            <i class="fa-solid fa-users"></i> Usuários
+    <div class="bg-[#FFFBFE] rounded-lg shadow-sm flex items-center justify-between px-6 py-4 border border-[#CAC4D0]">
+        <h1 class="text-xl font-semibold text-[#1D1B20] flex items-center gap-3">
+            <span class="h-12 w-12 rounded-lg bg-[#EADDFF] text-[#273F5B] flex items-center justify-center shadow-sm">
+                <i class="fa-solid fa-users text-lg"></i>
+            </span>
+            Usuários
         </h1>
-        <a href="{{ route('users.create') }}" class="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded text-sm font-semibold shadow transition">
+        <a href="{{ route('users.create') }}" class="inline-flex h-10 items-center gap-2 rounded-full bg-[#273F5B] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1E3147] focus:outline-none focus:ring-2 focus:ring-[#273F5B]/30">
             <i class="fa-solid fa-plus"></i> Adicionar
         </a>
     </div>
-    <form method="GET" action="" class="bg-white rounded-lg shadow flex flex-wrap gap-4 p-4 items-end border border-gray-200">
+    <form method="GET" action="" class="bg-[#FFFBFE] rounded-lg shadow-sm flex flex-wrap gap-4 p-5 items-end border border-[#CAC4D0]">
         <div class="flex flex-col flex-1 min-w-45">
-            <label for="name" class="block text-xs font-medium text-gray-600 mb-1">Filtrar por nome</label>
-            <input type="text" name="name" id="name" value="{{ $name }}" class="border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-gray-300 focus:border-gray-400 w-full" placeholder="Nome do usuário">
+            <label for="name" class="mb-1 block text-xs font-medium text-[#49454F]">Filtrar por nome</label>
+            <input type="text" name="name" id="name" value="{{ $name }}" class="h-11 w-full rounded-lg border border-[#79747E] bg-[#FFFBFE] px-3 text-sm text-[#1D1B20] outline-none transition placeholder:text-[#79747E] focus:border-[#273F5B] focus:ring-2 focus:ring-[#273F5B]/20" placeholder="Nome do usuário">
         </div>
         <div class="flex flex-col flex-1 min-w-30">
-            <label for="status" class="block text-xs font-medium text-gray-600 mb-1">Status</label>
-            <select name="status" id="status" class="border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-gray-300 focus:border-gray-400 w-full">
+            <label for="status" class="mb-1 block text-xs font-medium text-[#49454F]">Status</label>
+            <select name="status" id="status" class="h-11 w-full rounded-lg border border-[#79747E] bg-[#FFFBFE] px-3 text-sm text-[#1D1B20] outline-none transition focus:border-[#273F5B] focus:ring-2 focus:ring-[#273F5B]/20">
                 <option value="" @if($status==="") selected @endif>Todos</option>
                 <option value="ativo" @if($status==="ativo") selected @endif>Ativo</option>
                 <option value="inativo" @if($status==="inativo") selected @endif>Inativo</option>
             </select>
         </div>
         <div class="flex flex-col flex-1 min-w-30">
-            <label for="orderBy" class="block text-xs font-medium text-gray-600 mb-1">Ordenar por</label>
-            <select name="orderBy" id="orderBy" class="border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-gray-300 focus:border-gray-400 w-full">
+            <label for="orderBy" class="mb-1 block text-xs font-medium text-[#49454F]">Ordenar por</label>
+            <select name="orderBy" id="orderBy" class="h-11 w-full rounded-lg border border-[#79747E] bg-[#FFFBFE] px-3 text-sm text-[#1D1B20] outline-none transition focus:border-[#273F5B] focus:ring-2 focus:ring-[#273F5B]/20">
                  <option value="created" @if($orderBy==="created") selected @endif>Mais recente</option>
                 <option value="nome" @if($orderBy==="nome") selected @endif>Nome</option>
             </select>
         </div>
         <div class="flex flex-col flex-1 min-w-30">
-            <label for="order" class="block text-xs font-medium text-gray-600 mb-1">Ordem</label>
-            <select name="order" id="order" class="border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-gray-300 focus:border-gray-400 w-full">
+            <label for="order" class="mb-1 block text-xs font-medium text-[#49454F]">Ordem</label>
+            <select name="order" id="order" class="h-11 w-full rounded-lg border border-[#79747E] bg-[#FFFBFE] px-3 text-sm text-[#1D1B20] outline-none transition focus:border-[#273F5B] focus:ring-2 focus:ring-[#273F5B]/20">
                 <option value="desc" @if($order==="desc") selected @endif>Decrescente</option>
                 <option value="asc" @if($order==="asc") selected @endif>Crescente</option>
             </select>
         </div>
         <div class="flex items-end">
-            <button type="submit" class="bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded text-sm flex items-center gap-2 shadow">
+            <button type="submit" class="inline-flex h-11 items-center gap-2 rounded-full bg-[#273F5B] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1E3147] focus:outline-none focus:ring-2 focus:ring-[#273F5B]/30">
                 <i class="fa-solid fa-filter"></i> Filtrar
             </button>
         </div>
     </form>
-    <div class="bg-white rounded-lg shadow p-0 overflow-x-auto border border-gray-200">
-        <table class="min-w-full divide-y divide-gray-200 text-sm">
-            <thead class="bg-gray-50">
+    <div class="bg-[#FFFBFE] rounded-lg shadow-sm p-0 overflow-x-auto border border-[#CAC4D0]">
+        <table class="min-w-full divide-y divide-[#E7E0EC] text-sm">
+            <thead class="bg-[#F7F2FA]">
                 <tr>
-                    <th class="px-4 py-3 text-left font-semibold text-gray-700 uppercase">ID</th>
-                    <th class="px-4 py-3 text-left font-semibold text-gray-700 uppercase">Nome</th>
-                    <th class="px-4 py-3 text-left font-semibold text-gray-700 uppercase">Email</th>
-                     <th class="px-4 py-3 text-left font-semibold text-gray-700 uppercase">Status</th>
-                     <th class="px-4 py-3 text-left font-semibold text-gray-700 uppercase">Grupo</th>
-                     <th class="px-4 py-3 text-center font-semibold text-gray-700 uppercase">Ações</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-[#49454F]">ID</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-[#49454F]">Nome</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-[#49454F]">Email</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-[#49454F]">Status</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-[#49454F]">Grupo</th>
+                    <th class="px-4 py-3 text-center text-xs font-semibold uppercase text-[#49454F]">Ações</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody class="divide-y divide-[#E7E0EC]">
                 @forelse($users as $user)
-                <tr class="hover:bg-gray-50">
-                    <td class="px-4 py-2">{{ $user->id }}</td>
-                    <td class="px-4 py-2">{{ $user->nome }}</td>
-                    <td class="px-4 py-2">{{ $user->email }}</td>
+                <tr class="text-[#1D1B20] transition hover:bg-[#F7F2FA]">
+                    <td class="px-4 py-3">{{ $user->id }}</td>
+                    <td class="px-4 py-3 font-medium">{{ $user->nome }}</td>
+                    <td class="px-4 py-3">{{ $user->email }}</td>
                     <td class="px-4 py-2">
                         @if(isset($user->status) ? $user->status : true)
-                            <span class="inline-flex items-center gap-1 text-green-700 bg-green-100 rounded px-2 py-0.5 text-xs"><i class="fa-solid fa-circle"></i> Ativo</span>
+                            <span class="inline-flex items-center gap-1 rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700"><i class="fa-solid fa-circle text-[8px]"></i> Ativo</span>
                         @else
-                            <span class="inline-flex items-center gap-1 text-red-700 bg-red-100 rounded px-2 py-0.5 text-xs"><i class="fa-regular fa-circle"></i> Inativo</span>
+                            <span class="inline-flex items-center gap-1 rounded-full bg-red-50 px-3 py-1 text-xs font-medium text-red-700"><i class="fa-regular fa-circle text-[8px]"></i> Inativo</span>
                         @endif
                     </td>
-                    <td class="px-4 py-2">{{ $user->group?->nome_fantasia ?? '-' }}</td>
-                    <td class="px-4 py-2 text-center">
+                    <td class="px-4 py-3">{{ $user->group?->nome_fantasia ?? '-' }}</td>
+                    <td class="px-4 py-3 text-center">
                         <div class="flex items-center justify-center gap-2">
-                            <a href="{{ route('users.show', $user->id) }}" title="Visualizar" class="text-blue-600 hover:text-blue-800 p-1 rounded hover:bg-blue-50 transition"><i class="fa-solid fa-eye"></i></a>
-                            <a href="{{ route('users.edit', $user->id) }}" title="Editar" class="text-yellow-600 hover:text-yellow-800 p-1 rounded hover:bg-yellow-50 transition"><i class="fa-solid fa-pen-to-square"></i></a>
+                            <a href="{{ route('users.show', $user->id) }}" title="Visualizar" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#273F5B] transition hover:bg-[#EADDFF]"><i class="fa-solid fa-eye"></i></a>
+                            <a href="{{ route('users.edit', $user->id) }}" title="Editar" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#6750A4] transition hover:bg-[#EADDFF]"><i class="fa-solid fa-pen-to-square"></i></a>
                             <form action="{{ route('users.destroy', $user->id) }}" method="POST" class="inline-block delete-user-form">
                                 @csrf
                                 @method('DELETE')
-                                <button type="button" title="Remover" class="text-red-600 hover:text-red-800 p-1 rounded hover:bg-red-50 transition">
+                                <button type="button" title="Remover" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-red-700 transition hover:bg-red-50">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
                             </form>
@@ -97,14 +95,14 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="5" class="text-center text-gray-400 py-6">Nenhum usuário encontrado.</td>
+                    <td colspan="6" class="py-8 text-center text-[#79747E]">Nenhum usuário encontrado.</td>
                 </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mt-2 gap-2">
-        <div class="text-sm text-gray-600 font-medium">
+        <div class="text-sm font-medium text-[#49454F]">
             Mostrando {{ $users->firstItem() }} a {{ $users->lastItem() }} de {{ $total }} resultados
         </div>
         <div>
