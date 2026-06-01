@@ -1,21 +1,20 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="flex flex-col gap-6">
-    @include('components.breadcrumb', [
-        'items' => [
-            ['label' => 'Usuários', 'url' => route('users.index'), 'icon' => 'fa-solid fa-users'],
-            ['label' => 'Novo Usuário', 'url' => '', 'icon' => 'fa-solid fa-user-plus'],
-        ]
-    ])
-    <div class="bg-white rounded-lg shadow flex items-center px-6 py-4 border border-gray-200">
-        <h1 class="text-xl font-bold text-gray-800 flex items-center gap-2">
-            <i class="fa-solid fa-user-plus"></i> Novo Usuário
-        </h1>
-    </div>
-    <div class="bg-white rounded-lg shadow p-8 border border-gray-200 w-full">
+<div class="w-full md:w-1/2">
+    <div class="bg-[#FFFBFE] rounded-lg shadow-sm p-8 border border-[#CAC4D0] w-full">
+        <div class="flex items-center gap-4 border-b border-[#E7E0EC] pb-5">
+            <span class="h-12 w-12 rounded-lg bg-[#EADDFF] text-[#273F5B] flex items-center justify-center shadow-sm">
+                <i class="fa-solid fa-user-plus text-lg"></i>
+            </span>
+            <div>
+                <h1 class="text-xl font-semibold text-[#1D1B20]">Novo Usuário</h1>
+                <p class="mt-1 text-sm text-[#79747E]">Preencha os dados de acesso do usuário.</p>
+            </div>
+        </div>
+        <div class="mt-6">
         @if ($errors->any())
-            <div class="mb-4 text-red-600">
+            <div class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700">
                 <ul class="list-disc list-inside text-sm">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -24,6 +23,7 @@
             </div>
         @endif
         @include('users.form')
+        </div>
     </div>
 </div>
 @endsection
