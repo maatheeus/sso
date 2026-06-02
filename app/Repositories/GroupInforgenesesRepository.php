@@ -9,8 +9,8 @@ use Illuminate\Support\Collection;
 
 class GroupInforgenesesRepository
 {
-    private const string CACHE_KEY = 'group_inforgeneses_all';
-    private const int CACHE_TTL = 86400;
+    private const CACHE_KEY = 'group_inforgeneses_all';
+    private const CACHE_TTL = 86400;
 
     public function all(): Collection
     {
