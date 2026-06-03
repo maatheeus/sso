@@ -2,7 +2,7 @@
 
 declare(strict_types = 1);
 
-use App\Http\Controllers\{AuthController, ClientController, InformativeController, UserController};
+use App\Http\Controllers\{AuthController, ClientController, InformativeController, InformativeTypeController, UserController};
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -38,4 +38,12 @@ Route::middleware('auth')->group(function () {
     Route::put('/informativos/{informative}', [InformativeController::class, 'update'])->name('informatives.update');
     Route::get('/informativos/{informative}', [InformativeController::class, 'show'])->name('informatives.show');
     Route::delete('/informativos/{informative}', [InformativeController::class, 'destroy'])->name('informatives.destroy');
+
+    Route::get('/tipos-informativos', [InformativeTypeController::class, 'index'])->name('informative-types.index');
+    Route::get('/tipos-informativos/create', [InformativeTypeController::class, 'create'])->name('informative-types.create');
+    Route::post('/tipos-informativos', [InformativeTypeController::class, 'store'])->name('informative-types.store');
+    Route::get('/tipos-informativos/{informativeType}/edit', [InformativeTypeController::class, 'edit'])->name('informative-types.edit');
+    Route::put('/tipos-informativos/{informativeType}', [InformativeTypeController::class, 'update'])->name('informative-types.update');
+    Route::get('/tipos-informativos/{informativeType}', [InformativeTypeController::class, 'show'])->name('informative-types.show');
+    Route::delete('/tipos-informativos/{informativeType}', [InformativeTypeController::class, 'destroy'])->name('informative-types.destroy');
 });
