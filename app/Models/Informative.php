@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Informative extends Model
 {
+    private const CACHE_VERSION_KEY = 'informatives_cache_version';
+
     protected $table = 'informativos';
 
     protected $primaryKey = 'id';
@@ -30,6 +32,13 @@ class Informative extends Model
         'periodicidade_dias',
     ];
 
+    protected static function booted(): void
+    {
+        static::created(fn () => self::refreshCacheVersion());
+        static::updated(fn () => self::refreshCacheVersion());
+        static::deleted(fn () => self::refreshCacheVersion());
+    }
+
     public function companyClient(): BelongsTo
     {
         return $this->belongsTo(CompanyClient::class, 'empresas_clientes_id');
@@ -48,5 +57,10 @@ class Informative extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class, 'produtos_id');
+    }
+
+    private static function refreshCacheVersion(): void
+    {
+        cache()->forever(self::CACHE_VERSION_KEY, (int) cache()->get(self::CACHE_VERSION_KEY, 1) + 1);
     }
 }
