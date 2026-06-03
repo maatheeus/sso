@@ -11,9 +11,13 @@ use Illuminate\Database\Eloquent\Builder;
 
 readonly class ClientRepository
 {
+    private const CACHE_TTL = 600;
+
+    private const CACHE_VERSION_KEY = 'clients_cache_version';
+
     public function paginateWithFilters(array $filters = [], int $perPage = 10): LengthAwarePaginator
     {
-        return Client::query()
+        $query = Client::query()
             ->when(!empty($filters['name']), fn (Builder $query) => $query->where('nome', 'like', '%' . $filters['name'] . '%'))
             ->when(isset($filters['status']) && $filters['status'] === 'ativo', fn (Builder $query) => $query->where('status', true))
             ->when(isset($filters['status']) && $filters['status'] === 'inativo', fn (Builder $query) => $query->where('status', false))
@@ -21,9 +25,25 @@ readonly class ClientRepository
                 isset($filters['orderBy']) && $filters['orderBy'] === 'nome',
                 fn (Builder $query) => $query->orderBy('nome', ($filters['order'] ?? 'desc') === 'asc' ? 'asc' : 'desc'),
                 fn (Builder $query) => $query->orderBy('created', ($filters['order'] ?? 'desc') === 'asc' ? 'asc' : 'desc')
-            )
-            ->paginate($perPage)
-            ->withQueryString();
+            );
+
+        $payload = cache()->remember($this->cacheKey($filters, $perPage), self::CACHE_TTL, function () use ($query, $perPage) {
+            $page = $query->select('id')->paginate($perPage);
+
+            return [
+                'current_page' => $page->currentPage(),
+                'ids'          => $page->pluck('id')->all(),
+                'per_page'     => $page->perPage(),
+                'total'        => $page->total(),
+            ];
+        });
+
+        $items = Client::query()->whereKey($payload['ids'])->get()->sortBy(fn (Client $client) => array_search($client->id, $payload['ids'], true))->values();
+
+        return (new \Illuminate\Pagination\LengthAwarePaginator($items, $payload['total'], $payload['per_page'], $payload['current_page'], [
+            'path'  => request()->url(),
+            'query' => request()->query(),
+        ]))->withQueryString();
     }
 
     public function createClient(ClientDTO $data): Client
@@ -55,5 +75,16 @@ readonly class ClientRepository
         if ($isNew) {
             $client->created = now();
         }
+    }
+
+    private function cacheKey(array $filters, int $perPage): string
+    {
+        ksort($filters);
+
+        return 'clients_paginated_' . cache()->get(self::CACHE_VERSION_KEY, 1) . '_' . md5(json_encode([
+            'filters' => $filters,
+            'page'    => request()->integer('page', 1),
+            'perPage' => $perPage,
+        ]));
     }
 }

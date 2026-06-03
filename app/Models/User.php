@@ -1,12 +1,10 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace App\Models;
 
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\{Fillable, Hidden};
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -15,12 +13,19 @@ use Illuminate\Notifications\Notifiable;
 #[Hidden(['senha', 'remember_token'])]
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasFactory;
+    use Notifiable;
+
+    private const CACHE_VERSION_KEY = 'users_cache_version';
 
     protected $table = 'usuarios';
+
     public $timestamps = false;
+
     protected $primaryKey = 'id';
+
     public $incrementing = true;
+
     protected $keyType = 'int';
 
     protected $fillable = [
@@ -39,6 +44,13 @@ class User extends Authenticatable
         return 'id';
     }
 
+    protected static function booted(): void
+    {
+        static::created(fn () => self::refreshCacheVersion());
+        static::updated(fn () => self::refreshCacheVersion());
+        static::deleted(fn () => self::refreshCacheVersion());
+    }
+
     public function getAuthPassword(): string
     {
         return $this->senha;
@@ -47,6 +59,7 @@ class User extends Authenticatable
     public function fill(array $attributes): static
     {
         unset($attributes['password']);
+
         return parent::fill($attributes);
     }
 
@@ -55,6 +68,7 @@ class User extends Authenticatable
         if (array_key_exists('password', $this->getDirty())) {
             throw new \RuntimeException('Attempt to update forbidden password field');
         }
+
         return parent::save($options);
     }
 
@@ -73,5 +87,10 @@ class User extends Authenticatable
     public function group()
     {
         return $this->belongsTo(GroupInforgeneses::class, 'grupo_id');
+    }
+
+    private static function refreshCacheVersion(): void
+    {
+        cache()->forever(self::CACHE_VERSION_KEY, (int) cache()->get(self::CACHE_VERSION_KEY, 1) + 1);
     }
 }

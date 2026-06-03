@@ -11,10 +11,13 @@ use Illuminate\Database\Eloquent\Builder;
 
 readonly class InformativeRepository
 {
+    private const CACHE_TTL = 600;
+
+    private const CACHE_VERSION_KEY = 'informatives_cache_version';
+
     public function paginateWithFilters(array $filters = [], int $perPage = 10): LengthAwarePaginator
     {
-        return Informative::query()
-            ->with(['companyClient', 'flexTable', 'informativeType', 'product'])
+        $query = Informative::query()
             ->when(!empty($filters['title']), fn (Builder $query) => $query->where('titulo', 'like', '%' . $filters['title'] . '%'))
             ->when(!empty($filters['level']), fn (Builder $query) => $query->where('nivel', $filters['level']))
             ->when(isset($filters['status']) && $filters['status'] === 'ativo', fn (Builder $query) => $query->where('status', true))
@@ -23,9 +26,30 @@ readonly class InformativeRepository
                 isset($filters['orderBy']) && $filters['orderBy'] === 'titulo',
                 fn (Builder $query) => $query->orderBy('titulo', ($filters['order'] ?? 'desc') === 'asc' ? 'asc' : 'desc'),
                 fn (Builder $query) => $query->orderBy('created', ($filters['order'] ?? 'desc') === 'asc' ? 'asc' : 'desc')
-            )
-            ->paginate($perPage)
-            ->withQueryString();
+            );
+
+        $payload = cache()->remember($this->cacheKey($filters, $perPage), self::CACHE_TTL, function () use ($query, $perPage) {
+            $page = $query->select('id')->paginate($perPage);
+
+            return [
+                'current_page' => $page->currentPage(),
+                'ids'          => $page->pluck('id')->all(),
+                'per_page'     => $page->perPage(),
+                'total'        => $page->total(),
+            ];
+        });
+
+        $items = Informative::query()
+            ->with(['companyClient', 'flexTable', 'informativeType', 'product'])
+            ->whereKey($payload['ids'])
+            ->get()
+            ->sortBy(fn (Informative $informative) => array_search($informative->id, $payload['ids'], true))
+            ->values();
+
+        return (new \Illuminate\Pagination\LengthAwarePaginator($items, $payload['total'], $payload['per_page'], $payload['current_page'], [
+            'path'  => request()->url(),
+            'query' => request()->query(),
+        ]))->withQueryString();
     }
 
     public function createInformative(InformativeDTO $data): Informative
@@ -64,5 +88,16 @@ readonly class InformativeRepository
         if ($isNew) {
             $informative->created = now();
         }
+    }
+
+    private function cacheKey(array $filters, int $perPage): string
+    {
+        ksort($filters);
+
+        return 'informatives_paginated_' . cache()->get(self::CACHE_VERSION_KEY, 1) . '_' . md5(json_encode([
+            'filters' => $filters,
+            'page'    => request()->integer('page', 1),
+            'perPage' => $perPage,
+        ]));
     }
 }
