@@ -20,6 +20,12 @@
         <a href="/clientes" data-sidebar-link class="flex items-center gap-3 px-3 py-3 md:py-2 rounded-full md:rounded-md transition font-medium border-l-0 md:border-l-4 @if(request()->is('clientes*')) bg-[#EADDFF] text-[#273F5B] md:bg-gray-100 md:text-gray-900 md:border-gray-400 md:shadow-inner @else border-transparent text-[#1D1B20] md:text-white hover:bg-[#F7F2FA] md:hover:bg-gray-800 @endif">
             <i class="fa-solid fa-building"></i> <span data-sidebar-label>Clientes</span>
         </a>
+        <a href="/informativos" data-sidebar-link class="flex items-center gap-3 px-3 py-3 md:py-2 rounded-full md:rounded-md transition font-medium border-l-0 md:border-l-4 @if(request()->is('informativos*')) bg-[#EADDFF] text-[#273F5B] md:bg-gray-100 md:text-gray-900 md:border-gray-400 md:shadow-inner @else border-transparent text-[#1D1B20] md:text-white hover:bg-[#F7F2FA] md:hover:bg-gray-800 @endif">
+            <i class="fa-solid fa-newspaper"></i> <span data-sidebar-label>Informativos</span>
+        </a>
+        <a href="/tipos-informativos" data-sidebar-link class="flex items-center gap-3 px-3 py-3 md:py-2 rounded-full md:rounded-md transition font-medium border-l-0 md:border-l-4 @if(request()->is('tipos-informativos*')) bg-[#EADDFF] text-[#273F5B] md:bg-gray-100 md:text-gray-900 md:border-gray-400 md:shadow-inner @else border-transparent text-[#1D1B20] md:text-white hover:bg-[#F7F2FA] md:hover:bg-gray-800 @endif">
+            <i class="fa-solid fa-tags"></i> <span data-sidebar-label>Tipos de Informativo</span>
+        </a>
     </div>
     <div data-sidebar-footer class="my-2 border-t border-[#E7E0EC] md:border-gray-200"></div>
     <footer data-sidebar-footer class="pt-3 text-xs text-[#49454F] md:text-white text-center">
