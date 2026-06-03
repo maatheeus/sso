@@ -2,7 +2,7 @@
 
 declare(strict_types = 1);
 
-use App\Http\Controllers\{AuthController, ClientController, InformativeController, InformativeTypeController, UserController};
+use App\Http\Controllers\{AuthController, ClientController, FaqController, InformativeController, InformativeTypeController, UserController};
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -46,4 +46,12 @@ Route::middleware('auth')->group(function () {
     Route::put('/tipos-informativos/{informativeType}', [InformativeTypeController::class, 'update'])->name('informative-types.update');
     Route::get('/tipos-informativos/{informativeType}', [InformativeTypeController::class, 'show'])->name('informative-types.show');
     Route::delete('/tipos-informativos/{informativeType}', [InformativeTypeController::class, 'destroy'])->name('informative-types.destroy');
+
+    Route::get('/faqs', [FaqController::class, 'index'])->name('faqs.index');
+    Route::get('/faqs/create', [FaqController::class, 'create'])->name('faqs.create');
+    Route::post('/faqs', [FaqController::class, 'store'])->name('faqs.store');
+    Route::get('/faqs/{faq}/edit', [FaqController::class, 'edit'])->name('faqs.edit');
+    Route::put('/faqs/{faq}', [FaqController::class, 'update'])->name('faqs.update');
+    Route::get('/faqs/{faq}', [FaqController::class, 'show'])->name('faqs.show');
+    Route::delete('/faqs/{faq}', [FaqController::class, 'destroy'])->name('faqs.destroy');
 });
