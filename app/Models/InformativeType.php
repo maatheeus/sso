@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class InformativeType extends Model
 {
+    private const CACHE_VERSION_KEY = 'informative_types_cache_version';
+
     protected $table = 'tipo_informativo';
 
     protected $primaryKey = 'id';
@@ -20,4 +22,16 @@ class InformativeType extends Model
         'status',
         'created',
     ];
+
+    protected static function booted(): void
+    {
+        static::created(fn () => self::refreshCacheVersion());
+        static::updated(fn () => self::refreshCacheVersion());
+        static::deleted(fn () => self::refreshCacheVersion());
+    }
+
+    private static function refreshCacheVersion(): void
+    {
+        cache()->forever(self::CACHE_VERSION_KEY, (int) cache()->get(self::CACHE_VERSION_KEY, 1) + 1);
+    }
 }
