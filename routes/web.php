@@ -2,7 +2,7 @@
 
 declare(strict_types = 1);
 
-use App\Http\Controllers\{AuthController, ClientController, UserController};
+use App\Http\Controllers\{AuthController, ClientController, InformativeController, UserController};
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -30,4 +30,12 @@ Route::middleware('auth')->group(function () {
     Route::put('/clientes/{client}', [ClientController::class, 'update'])->name('clients.update');
     Route::get('/clientes/{client}', [ClientController::class, 'show'])->name('clients.show');
     Route::delete('/clientes/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
+
+    Route::get('/informativos', [InformativeController::class, 'index'])->name('informatives.index');
+    Route::get('/informativos/create', [InformativeController::class, 'create'])->name('informatives.create');
+    Route::post('/informativos', [InformativeController::class, 'store'])->name('informatives.store');
+    Route::get('/informativos/{informative}/edit', [InformativeController::class, 'edit'])->name('informatives.edit');
+    Route::put('/informativos/{informative}', [InformativeController::class, 'update'])->name('informatives.update');
+    Route::get('/informativos/{informative}', [InformativeController::class, 'show'])->name('informatives.show');
+    Route::delete('/informativos/{informative}', [InformativeController::class, 'destroy'])->name('informatives.destroy');
 });
