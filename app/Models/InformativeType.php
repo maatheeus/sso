@@ -13,4 +13,11 @@ class InformativeType extends Model
     protected $primaryKey = 'id';
 
     public $timestamps = false;
+
+    protected $fillable = [
+        'descricao',
+        'sigla',
+        'status',
+        'created',
+    ];
 }
