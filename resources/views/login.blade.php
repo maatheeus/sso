@@ -6,12 +6,11 @@
         <div class="flex h-[116px] items-center justify-center border-b border-[#e4e4e4]">
             <div class="flex flex-col items-center justify-center gap-2 text-center">
                 <img src="{{ asset('images/inforgeneses-logo.svg') }}" alt="Inforgeneses" class="h-auto w-[180px]">
-                <span class="text-[25px] font-normal leading-none text-[#071a35]">SSO</span>
             </div>
         </div>
 
         <div class="px-8 pb-10 pt-8 sm:px-16">
-            <h1 class="mb-5 text-center text-[25px] font-normal leading-8 text-[#071a35]">Administrador</h1>
+            <h1 class="mb-5 text-center text-[25px] font-normal leading-8 text-[#071a35]">SSO</h1>
 
             @if ($errors->any())
                 <div class="mb-4 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -63,14 +62,14 @@
                 <i class="fa-solid fa-lock text-2xl"></i>
                 <span>Ambiente seguro</span>
             </div>
-            <div class="rounded-sm bg-white px-2 py-1">
-                <img src="{{ asset('images/inforgeneses-logo.svg') }}" alt="Inforgeneses" class="h-auto w-[120px]">
+            <div>
+                <img src="{{ asset('images/inforgeneses-logo.svg') }}" alt="Inforgeneses" class="h-auto w-[120px] brightness-0 invert">
             </div>
         </div>
     </div>
 
     <p class="mt-7 text-center text-sm text-[#071a35]">
-        Todos os Direitos Reservados © Inforgeneses {{ now()->year }}
+        Todos os Direitos Reservados © Inforgeneses 2005-{{ now()->year }}
     </p>
 </div>
 @endsection

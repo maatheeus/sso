@@ -5,7 +5,7 @@
                 <i class="fa-solid fa-bars"></i>
             </button>
         @endif
-        <img src="{{ asset('images/inforgeneses-logo.svg') }}" alt="Inforgeneses" class="h-8 w-auto">
+        <img src="{{ asset('images/inforgeneses-logo.svg') }}" alt="Inforgeneses" class="h-8 w-auto brightness-0 invert">
         <span class="text-gray-300">|</span>
         <span>SSO</span>
     </div>
