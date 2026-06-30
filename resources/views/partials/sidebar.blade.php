@@ -20,12 +20,25 @@
         <a href="{{ route('clients.index') }}" data-sidebar-link class="flex items-center gap-3 px-3 py-3 md:py-2 rounded-full md:rounded-md transition font-medium border-l-0 md:border-l-4 @if(request()->is('clients*')) bg-[#EADDFF] text-[#273F5B] md:bg-gray-100 md:text-gray-900 md:border-gray-400 md:shadow-inner @else border-transparent text-[#1D1B20] md:text-white hover:bg-[#F7F2FA] md:hover:bg-gray-800 @endif">
             <i class="fa-solid fa-building"></i> <span data-sidebar-label>Clientes</span>
         </a>
-        <a href="{{ route('informatives.index') }}" data-sidebar-link class="flex items-center gap-3 px-3 py-3 md:py-2 rounded-full md:rounded-md transition font-medium border-l-0 md:border-l-4 @if(request()->is('informatives*')) bg-[#EADDFF] text-[#273F5B] md:bg-gray-100 md:text-gray-900 md:border-gray-400 md:shadow-inner @else border-transparent text-[#1D1B20] md:text-white hover:bg-[#F7F2FA] md:hover:bg-gray-800 @endif">
-            <i class="fa-solid fa-newspaper"></i> <span data-sidebar-label>Informativos</span>
-        </a>
-        <a href="{{ route('informative-types.index') }}" data-sidebar-link class="flex items-center gap-3 px-3 py-3 md:py-2 rounded-full md:rounded-md transition font-medium border-l-0 md:border-l-4 @if(request()->is('informative-types*')) bg-[#EADDFF] text-[#273F5B] md:bg-gray-100 md:text-gray-900 md:border-gray-400 md:shadow-inner @else border-transparent text-[#1D1B20] md:text-white hover:bg-[#F7F2FA] md:hover:bg-gray-800 @endif">
-            <i class="fa-solid fa-tags"></i> <span data-sidebar-label>Tipos de Informativo</span>
-        </a>
+        @php
+            $informativeMenuOpen = request()->is('informatives*') || request()->is('informative-types*');
+        @endphp
+        <div class="flex items-center gap-1 rounded-full md:rounded-md border-l-0 md:border-l-4 transition @if($informativeMenuOpen) bg-[#EADDFF] text-[#273F5B] md:bg-gray-100 md:text-gray-900 md:border-gray-400 md:shadow-inner @else border-transparent text-[#1D1B20] md:text-white hover:bg-[#F7F2FA] md:hover:bg-gray-800 @endif">
+            <button type="button" data-informatives-toggle class="flex min-w-0 flex-1 items-center gap-3 px-3 py-3 md:py-2 rounded-full md:rounded-md transition text-left font-medium" aria-expanded="{{ $informativeMenuOpen ? 'true' : 'false' }}">
+                <i class="fa-solid fa-newspaper"></i> <span data-sidebar-label>Informativos</span>
+            </button>
+            <button type="button" data-informatives-toggle-icon class="mr-2 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition hover:bg-black/5 md:hover:bg-white/20" aria-label="Abrir submenu de informativos" aria-expanded="{{ $informativeMenuOpen ? 'true' : 'false' }}">
+                <i data-informatives-chevron class="fa-solid fa-chevron-down text-xs transition-transform @if($informativeMenuOpen) rotate-180 @endif"></i>
+            </button>
+        </div>
+        <div data-informatives-submenu class="@unless($informativeMenuOpen) hidden @endunless flex flex-col gap-1">
+            <a href="{{ route('informatives.index') }}" data-sidebar-link class="ml-8 flex items-center gap-3 px-3 py-2 text-sm rounded-full md:rounded-md transition font-medium border-l-0 md:border-l-4 @if(request()->is('informatives*')) bg-[#EADDFF] text-[#273F5B] md:bg-white/15 md:text-white md:border-white/40 @else border-transparent text-[#49454F] md:text-white/80 hover:bg-[#F7F2FA] md:hover:bg-gray-800 @endif">
+                <i class="fa-solid fa-list text-xs"></i> <span data-sidebar-label>Informativos</span>
+            </a>
+            <a href="{{ route('informative-types.index') }}" data-sidebar-link class="ml-8 flex items-center gap-3 px-3 py-2 text-sm rounded-full md:rounded-md transition font-medium border-l-0 md:border-l-4 @if(request()->is('informative-types*')) bg-[#EADDFF] text-[#273F5B] md:bg-white/15 md:text-white md:border-white/40 @else border-transparent text-[#49454F] md:text-white/80 hover:bg-[#F7F2FA] md:hover:bg-gray-800 @endif">
+                <i class="fa-solid fa-tags text-xs"></i> <span data-sidebar-label>Tipos de Informativo</span>
+            </a>
+        </div>
         <a href="{{ route('faqs.index') }}" data-sidebar-link class="flex items-center gap-3 px-3 py-3 md:py-2 rounded-full md:rounded-md transition font-medium border-l-0 md:border-l-4 @if(request()->is('faqs*')) bg-[#EADDFF] text-[#273F5B] md:bg-gray-100 md:text-gray-900 md:border-gray-400 md:shadow-inner @else border-transparent text-[#1D1B20] md:text-white hover:bg-[#F7F2FA] md:hover:bg-gray-800 @endif">
             <i class="fa-solid fa-circle-question"></i> <span data-sidebar-label>FAQ</span>
         </a>

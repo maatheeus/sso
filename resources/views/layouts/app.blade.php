@@ -45,8 +45,24 @@
                 const labels = document.querySelectorAll('[data-sidebar-label]');
                 const footerItems = document.querySelectorAll('[data-sidebar-footer]');
                 const links = document.querySelectorAll('[data-sidebar-link]');
+                const informativesToggles = document.querySelectorAll('[data-informatives-toggle], [data-informatives-toggle-icon]');
+                const informativesToggle = document.querySelector('[data-informatives-toggle]');
+                const informativesToggleIcon = document.querySelector('[data-informatives-toggle-icon]');
+                const informativesSubmenu = document.querySelector('[data-informatives-submenu]');
+                const informativesChevron = document.querySelector('[data-informatives-chevron]');
                 const storageKey = 'sso.sidebar.collapsed';
                 const desktopQuery = window.matchMedia('(min-width: 768px)');
+
+                function setInformativesOpen(open) {
+                    if (!informativesToggle || !informativesSubmenu || !informativesChevron) {
+                        return;
+                    }
+                    informativesSubmenu.classList.toggle('hidden', !open);
+                    informativesChevron.classList.toggle('rotate-180', open);
+                    informativesToggles.forEach(function (toggleControl) {
+                        toggleControl.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    });
+                }
 
                 function setMobileOpen(open) {
                     sidebar.classList.toggle('-translate-x-full', !open);
@@ -85,6 +101,11 @@
                     footerItems.forEach(function (item) {
                         item.classList.toggle('hidden', collapsed);
                     });
+                    if (informativesToggleIcon && informativesSubmenu) {
+                        informativesToggleIcon.classList.toggle('hidden', collapsed);
+                        informativesToggleIcon.classList.toggle('inline-flex', !collapsed);
+                        informativesSubmenu.classList.toggle('hidden', collapsed || informativesToggle.getAttribute('aria-expanded') !== 'true');
+                    }
                     localStorage.setItem(storageKey, collapsed ? '1' : '0');
                 }
 
@@ -114,10 +135,22 @@
                     footerItems.forEach(function (item) {
                         item.classList.remove('hidden');
                     });
+                    if (informativesToggleIcon) {
+                        informativesToggleIcon.classList.remove('hidden');
+                        informativesToggleIcon.classList.add('inline-flex');
+                    }
+                    if (informativesSubmenu) {
+                        informativesSubmenu.classList.toggle('hidden', informativesToggle && informativesToggle.getAttribute('aria-expanded') !== 'true');
+                    }
                     setMobileOpen(false);
                 }
 
                 applyResponsiveState();
+                informativesToggles.forEach(function (toggleControl) {
+                    toggleControl.addEventListener('click', function () {
+                        setInformativesOpen(informativesToggle.getAttribute('aria-expanded') !== 'true');
+                    });
+                });
                 toggle.addEventListener('click', function () {
                     setCollapsed(!sidebar.classList.contains('w-16'));
                 });
