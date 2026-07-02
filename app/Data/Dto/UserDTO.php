@@ -13,7 +13,8 @@ readonly class UserDTO
         public bool $status,
         public ?string $password,
         public int $groupId,
-    ) {}
+    ) {
+    }
 
     public static function fromArray(array $data): self
     {

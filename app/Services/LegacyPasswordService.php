@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace App\Services;
 
@@ -18,4 +18,3 @@ class LegacyPasswordService
         return md5(($login ?? '') . $this->salt . $password);
     }
 }
-

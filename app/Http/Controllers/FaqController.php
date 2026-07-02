@@ -1,36 +1,34 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace App\Http\Controllers;
 
-use App\Data\Dto\FaqDTO;
-use App\Http\Requests\{FaqIndexRequest, FaqStoreRequest, FaqUpdateRequest};
+use App\Actions\Faqs\CreateFaqAction;
+use App\Actions\Faqs\UpdateFaqAction;
+use App\Http\Requests\FaqIndexRequest;
+use App\Http\Requests\FaqStoreRequest;
+use App\Http\Requests\FaqUpdateRequest;
 use App\Models\Faq;
 use App\Repositories\FaqRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
-class FaqController extends Controller
+final class FaqController extends Controller
 {
-    public function __construct(private FaqRepository $faqRepository)
+    public function __construct(private readonly FaqRepository $faqRepository)
     {
-    }
-
-    public function destroy(Faq $faq): RedirectResponse
-    {
-        $faq->delete();
-
-        return redirect()->route('faqs.index')->with('success', 'FAQ excluído com sucesso!');
+        $this->authorizeResource(Faq::class);
     }
 
     public function index(FaqIndexRequest $request): View
     {
         $filters = $request->filters();
         $faqs    = $this->faqRepository->paginateWithFilters($filters);
-        $total   = $faqs->total();
 
         return view('faqs.index', [
             'faqs'  => $faqs,
-            'total' => $total,
+            'total' => $faqs->total(),
             ...$filters,
         ]);
     }
@@ -40,12 +38,16 @@ class FaqController extends Controller
         return view('faqs.create');
     }
 
-    public function store(FaqStoreRequest $request): RedirectResponse
+    public function store(FaqStoreRequest $request, CreateFaqAction $action): RedirectResponse
     {
-        $faqData = FaqDTO::fromArray($request->validated());
-        $this->faqRepository->createFaq($faqData);
+        $action->handle($request->validated());
 
-        return redirect()->route('faqs.index')->with('success', 'FAQ criado com sucesso!');
+        return to_route('faqs.index')->success(__('messages.faqs.created'));
+    }
+
+    public function show(Faq $faq): View
+    {
+        return view('faqs.show', compact('faq'));
     }
 
     public function edit(Faq $faq): View
@@ -53,16 +55,17 @@ class FaqController extends Controller
         return view('faqs.edit', compact('faq'));
     }
 
-    public function update(FaqUpdateRequest $request, Faq $faq): RedirectResponse
+    public function update(FaqUpdateRequest $request, Faq $faq, UpdateFaqAction $action): RedirectResponse
     {
-        $faqData = FaqDTO::fromArray($request->validated());
-        $this->faqRepository->updateFaq($faq, $faqData);
+        $action->handle($faq, $request->validated());
 
-        return redirect()->route('faqs.index')->with('success', 'FAQ atualizado com sucesso!');
+        return to_route('faqs.index')->success(__('messages.faqs.updated'));
     }
 
-    public function show(Faq $faq): View
+    public function destroy(Faq $faq): RedirectResponse
     {
-        return view('faqs.show', compact('faq'));
+        $faq->delete();
+
+        return to_route('faqs.index')->success(__('messages.faqs.deleted'));
     }
 }

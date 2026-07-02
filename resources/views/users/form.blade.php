@@ -29,7 +29,7 @@
         <select id="group_id" name="group_id" class="{{ $fieldClass }}" required>
             <option value="">Selecione...</option>
             @foreach($groups as $group)
-                <option value="{{ $group->id }}" @if(old('group_id', $user->grupo_id ?? '') == $group->id) selected @endif>{{ $group->nome_fantasia }}</option>
+                <option value="{{ $group->id }}" @if(old('group_id', $user->grupo_id ?? '') == $group->id) selected @endif>{{ $group->nome }}</option>
             @endforeach
         </select>
     </div>

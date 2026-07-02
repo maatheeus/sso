@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
@@ -25,24 +27,18 @@ class FaqStoreRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'question' => 'pergunta',
-            'answer'   => 'resposta',
-            'tag'      => 'tag',
-            'status'   => 'status',
-            'user_id'  => 'usuário',
+            'question' => 'Pergunta',
+            'answer'   => 'Resposta',
+            'tag'      => 'Tag',
+            'status'   => 'Status',
+            'user_id'  => 'Usuário',
         ];
     }
 
     public function messages(): array
     {
         return [
-            'question.required' => 'O campo Pergunta é obrigatório.',
-            'question.max'      => 'O campo Pergunta deve ter no máximo 255 caracteres.',
-            'tag.max'           => 'O campo Tag deve ter no máximo 100 caracteres.',
-            'status.required'   => 'O campo Status é obrigatório.',
-            'status.boolean'    => 'O campo Status deve ser verdadeiro ou falso.',
-            'user_id.integer'   => 'O campo Usuário deve ser um número inteiro.',
-            'user_id.min'       => 'O campo Usuário deve ser um ID válido.',
+            'user_id.min' => 'O campo Usuário deve ser um ID válido.',
         ];
     }
 }

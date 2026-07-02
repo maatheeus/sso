@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace App\Http\Controllers;
 
@@ -13,7 +13,9 @@ use Illuminate\View\View;
 
 final class AuthController extends Controller
 {
-    public function __construct(private readonly Factory $auth) {}
+    public function __construct(private readonly Factory $auth)
+    {
+    }
 
     public function showLoginForm(): View
     {
@@ -25,15 +27,16 @@ final class AuthController extends Controller
         $credentials = $request->validated();
 
         if ($this->auth->guard()->attempt([
-            'login' => $credentials['login'],
+            'login'    => $credentials['login'],
             'password' => $credentials['password'],
         ])) {
             $request->session()->regenerate();
+
             return redirect()->intended('/home');
         }
 
         return back()->withErrors([
-            'login' => 'As credenciais fornecidas não conferem.',
+            'login' => __('auth.failed'),
         ])->onlyInput('login');
     }
 

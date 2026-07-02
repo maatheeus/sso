@@ -78,7 +78,7 @@
                             <span class="inline-flex items-center gap-1 rounded-full bg-red-50 px-3 py-1 text-xs font-medium text-red-700"><i class="fa-regular fa-circle text-[8px]"></i> Inativo</span>
                         @endif
                     </td>
-                    <td class="px-4 py-3">{{ $user->group?->nome_fantasia ?? '-' }}</td>
+                    <td class="px-4 py-3">{{ $user->group?->nome ?? '-' }}</td>
                     <td class="px-4 py-3 text-center">
                         <div class="flex items-center justify-center gap-2">
                             <a href="{{ route('users.show', $user->id) }}" title="Visualizar" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#273F5B] transition hover:bg-[#EADDFF]"><i class="fa-solid fa-eye"></i></a>

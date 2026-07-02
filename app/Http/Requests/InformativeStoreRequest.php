@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
@@ -31,34 +33,25 @@ class InformativeStoreRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'level'               => 'nível',
-            'title'               => 'título',
-            'text'                => 'texto',
-            'status'              => 'status',
-            'informative_type_id' => 'tipo do informativo',
-            'flex_table_id'       => 'tabela flex',
-            'product_id'          => 'produto',
-            'client_company_id'   => 'empresa cliente',
-            'start_date'          => 'data inicial',
-            'end_date'            => 'data final',
-            'periodicity_days'    => 'periodicidade em dias',
+            'level'               => 'Nível',
+            'title'               => 'Título',
+            'text'                => 'Texto',
+            'status'              => 'Status',
+            'informative_type_id' => 'Tipo do Informativo',
+            'flex_table_id'       => 'Tabela Flex',
+            'product_id'          => 'Produto',
+            'client_company_id'   => 'Empresa Cliente',
+            'start_date'          => 'Data Inicial',
+            'end_date'            => 'Data Final',
+            'periodicity_days'    => 'Periodicidade em Dias',
         ];
     }
 
     public function messages(): array
     {
         return [
-            'level.required'               => 'O campo Nível é obrigatório.',
-            'level.in'                     => 'O campo Nível deve ser Principal, Menu ou Login.',
-            'title.required'               => 'O campo Título é obrigatório.',
-            'title.max'                    => 'O campo Título deve ter no máximo 255 caracteres.',
-            'status.required'              => 'O campo Status é obrigatório.',
-            'status.boolean'               => 'O campo Status deve ser verdadeiro ou falso.',
-            'informative_type_id.required' => 'O campo Tipo do Informativo é obrigatório.',
-            'flex_table_id.required'       => 'O campo Tabela Flex é obrigatório.',
-            'product_id.required'          => 'O campo Produto é obrigatório.',
-            'client_company_id.required'   => 'O campo Empresa Cliente é obrigatório.',
-            'end_date.after_or_equal'      => 'A Data Final deve ser igual ou posterior à Data Inicial.',
+            'level.in'                => 'O campo Nível deve ser Principal, Menu ou Login.',
+            'end_date.after_or_equal' => 'A Data Final deve ser igual ou posterior à Data Inicial.',
         ];
     }
 }

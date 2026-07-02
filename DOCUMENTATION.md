@@ -1,6 +1,6 @@
-# Documentação do Projeto SSO
+# Documentação do Projeto Centraliza
 
-O projeto SSO centraliza autenticação e gerenciamento de usuários para sistemas Inforgeneses, seguindo padrões modernos de desenvolvimento.
+O Centraliza é o sistema de SSO que centraliza autenticação e gerenciamento de usuários para sistemas Inforgeneses, seguindo padrões modernos de desenvolvimento.
 
 ## Documentação detalhada
 

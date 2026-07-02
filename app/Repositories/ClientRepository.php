@@ -18,12 +18,16 @@ readonly class ClientRepository
     public function paginateWithFilters(array $filters = [], int $perPage = 10): LengthAwarePaginator
     {
         $query = Client::query()
-            ->when(!empty($filters['name']), fn (Builder $query) => $query->where('nome', 'like', '%' . $filters['name'] . '%'))
-            ->when(isset($filters['status']) && $filters['status'] === 'ativo', fn (Builder $query) => $query->where('status', true))
-            ->when(isset($filters['status']) && $filters['status'] === 'inativo', fn (Builder $query) => $query->where('status', false))
+            ->when(!empty($filters['name']), fn (Builder $query) => $query->where(
+                fn (Builder $inner) => $inner
+                    ->where('descricao', 'like', '%' . $filters['name'] . '%')
+                    ->orWhere('nome_banco', 'like', '%' . $filters['name'] . '%')
+            ))
+            ->when(isset($filters['status']) && $filters['status'] === 'ativo', fn (Builder $query) => $query->where('status', 1))
+            ->when(isset($filters['status']) && $filters['status'] === 'inativo', fn (Builder $query) => $query->where(fn (Builder $inner) => $inner->where('status', 0)->orWhereNull('status')))
             ->when(
                 isset($filters['orderBy']) && $filters['orderBy'] === 'nome',
-                fn (Builder $query) => $query->orderBy('nome', ($filters['order'] ?? 'desc') === 'asc' ? 'asc' : 'desc'),
+                fn (Builder $query) => $query->orderBy('descricao', ($filters['order'] ?? 'desc') === 'asc' ? 'asc' : 'desc'),
                 fn (Builder $query) => $query->orderBy('created', ($filters['order'] ?? 'desc') === 'asc' ? 'asc' : 'desc')
             );
 
@@ -38,7 +42,12 @@ readonly class ClientRepository
             ];
         });
 
-        $items = Client::query()->whereKey($payload['ids'])->get()->sortBy(fn (Client $client) => array_search($client->id, $payload['ids'], true))->values();
+        $items = Client::query()
+            ->with(['companyClient:id,nome_fantasia', 'product:id,nome'])
+            ->whereKey($payload['ids'])
+            ->get()
+            ->sortBy(fn (Client $client) => array_search($client->id, $payload['ids'], true))
+            ->values();
 
         return (new \Illuminate\Pagination\LengthAwarePaginator($items, $payload['total'], $payload['per_page'], $payload['current_page'], [
             'path'  => request()->url(),
@@ -66,13 +75,28 @@ readonly class ClientRepository
     private function fillClient(Client $client, ClientDTO $data, bool $isNew = false): void
     {
         $client->fill([
-            'nome'      => $data->name,
-            'descricao' => $data->description,
-            'foto'      => $data->photo,
-            'status'    => $data->status,
+            'empresas_clientes_id' => $data->companyClientId,
+            'produtos_id'          => $data->productId,
+            'codigo_empresa'       => $data->companyCode,
+            'descricao'            => $data->description,
+            'status'               => $data->status,
+            'interno'              => $data->internal,
+            'url_cliente'          => $data->clientUrl,
+            'prazo_ativacao'       => $data->activationDeadline,
+            'data_bloquear'        => $data->blockDate,
+            'observacao_ativacao'  => $data->activationNote,
         ]);
 
+        // Dados de conexão só são definidos na criação; a edição não os expõe
         if ($isNew) {
+            $client->fill([
+                'nome_banco'     => $data->databaseName,
+                'host'           => $data->host,
+                'driver_db'      => $data->driver,
+                'usuario'        => $data->username,
+                'usuario_master' => $data->masterUser,
+            ]);
+            $client->senha   = (string) $data->password;
             $client->created = now();
         }
     }

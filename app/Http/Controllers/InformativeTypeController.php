@@ -1,36 +1,34 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace App\Http\Controllers;
 
-use App\Data\Dto\InformativeTypeDTO;
-use App\Http\Requests\{InformativeTypeIndexRequest, InformativeTypeStoreRequest, InformativeTypeUpdateRequest};
+use App\Actions\InformativeTypes\CreateInformativeTypeAction;
+use App\Actions\InformativeTypes\UpdateInformativeTypeAction;
+use App\Http\Requests\InformativeTypeIndexRequest;
+use App\Http\Requests\InformativeTypeStoreRequest;
+use App\Http\Requests\InformativeTypeUpdateRequest;
 use App\Models\InformativeType;
 use App\Repositories\InformativeTypeRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
-class InformativeTypeController extends Controller
+final class InformativeTypeController extends Controller
 {
-    public function __construct(private InformativeTypeRepository $informativeTypeRepository)
+    public function __construct(private readonly InformativeTypeRepository $informativeTypeRepository)
     {
-    }
-
-    public function destroy(InformativeType $informativeType): RedirectResponse
-    {
-        $informativeType->delete();
-
-        return redirect()->route('informative-types.index')->with('success', 'Tipo de informativo excluído com sucesso!');
+        $this->authorizeResource(InformativeType::class);
     }
 
     public function index(InformativeTypeIndexRequest $request): View
     {
         $filters          = $request->filters();
         $informativeTypes = $this->informativeTypeRepository->paginateWithFilters($filters);
-        $total            = $informativeTypes->total();
 
         return view('informative-types.index', [
             'informativeTypes' => $informativeTypes,
-            'total'            => $total,
+            'total'            => $informativeTypes->total(),
             ...$filters,
         ]);
     }
@@ -40,12 +38,16 @@ class InformativeTypeController extends Controller
         return view('informative-types.create');
     }
 
-    public function store(InformativeTypeStoreRequest $request): RedirectResponse
+    public function store(InformativeTypeStoreRequest $request, CreateInformativeTypeAction $action): RedirectResponse
     {
-        $informativeTypeData = InformativeTypeDTO::fromArray($request->validated());
-        $this->informativeTypeRepository->createInformativeType($informativeTypeData);
+        $action->handle($request->validated());
 
-        return redirect()->route('informative-types.index')->with('success', 'Tipo de informativo criado com sucesso!');
+        return to_route('informative-types.index')->success(__('messages.informative_types.created'));
+    }
+
+    public function show(InformativeType $informativeType): View
+    {
+        return view('informative-types.show', compact('informativeType'));
     }
 
     public function edit(InformativeType $informativeType): View
@@ -53,16 +55,17 @@ class InformativeTypeController extends Controller
         return view('informative-types.edit', compact('informativeType'));
     }
 
-    public function update(InformativeTypeUpdateRequest $request, InformativeType $informativeType): RedirectResponse
+    public function update(InformativeTypeUpdateRequest $request, InformativeType $informativeType, UpdateInformativeTypeAction $action): RedirectResponse
     {
-        $informativeTypeData = InformativeTypeDTO::fromArray($request->validated());
-        $this->informativeTypeRepository->updateInformativeType($informativeType, $informativeTypeData);
+        $action->handle($informativeType, $request->validated());
 
-        return redirect()->route('informative-types.index')->with('success', 'Tipo de informativo atualizado com sucesso!');
+        return to_route('informative-types.index')->success(__('messages.informative_types.updated'));
     }
 
-    public function show(InformativeType $informativeType): View
+    public function destroy(InformativeType $informativeType): RedirectResponse
     {
-        return view('informative-types.show', compact('informativeType'));
+        $informativeType->delete();
+
+        return to_route('informative-types.index')->success(__('messages.informative_types.deleted'));
     }
 }

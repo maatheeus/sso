@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace App\Http\Requests\Auth;
 
@@ -16,7 +16,7 @@ final class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'login' => ['required', 'string'],
+            'login'    => ['required', 'string'],
             'password' => ['required'],
         ];
     }

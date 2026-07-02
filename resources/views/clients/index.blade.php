@@ -22,8 +22,8 @@
     </div>
     <form method="GET" action="" class="bg-[#FFFBFE] rounded-lg shadow-sm flex flex-wrap gap-4 p-5 items-end border border-[#CAC4D0]">
         <div class="flex flex-col flex-1 min-w-45">
-            <label for="name" class="mb-1 block text-xs font-medium text-[#49454F]">Filtrar por nome</label>
-            <input type="text" name="name" id="name" value="{{ $name }}" class="h-11 w-full rounded-lg border border-[#79747E] bg-[#FFFBFE] px-3 text-sm text-[#1D1B20] outline-none transition placeholder:text-[#79747E] focus:border-[#273F5B] focus:ring-2 focus:ring-[#273F5B]/20" placeholder="Nome do cliente">
+            <label for="name" class="mb-1 block text-xs font-medium text-[#49454F]">Filtrar por descrição ou banco</label>
+            <input type="text" name="name" id="name" value="{{ $name }}" class="h-11 w-full rounded-lg border border-[#79747E] bg-[#FFFBFE] px-3 text-sm text-[#1D1B20] outline-none transition placeholder:text-[#79747E] focus:border-[#273F5B] focus:ring-2 focus:ring-[#273F5B]/20" placeholder="Descrição ou nome do banco">
         </div>
         <div class="flex flex-col flex-1 min-w-30">
             <label for="status" class="mb-1 block text-xs font-medium text-[#49454F]">Status</label>
@@ -37,7 +37,7 @@
             <label for="orderBy" class="mb-1 block text-xs font-medium text-[#49454F]">Ordenar por</label>
             <select name="orderBy" id="orderBy" class="h-11 w-full rounded-lg border border-[#79747E] bg-[#FFFBFE] px-3 text-sm text-[#1D1B20] outline-none transition focus:border-[#273F5B] focus:ring-2 focus:ring-[#273F5B]/20">
                 <option value="created" @if($orderBy==="created") selected @endif>Mais recente</option>
-                <option value="nome" @if($orderBy==="nome") selected @endif>Nome</option>
+                <option value="nome" @if($orderBy==="nome") selected @endif>Descrição</option>
             </select>
         </div>
         <div class="flex flex-col flex-1 min-w-30">
@@ -58,8 +58,10 @@
             <thead class="bg-[#F7F2FA]">
                 <tr>
                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-[#49454F]">ID</th>
-                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-[#49454F]">Nome</th>
                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-[#49454F]">Descrição</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-[#49454F]">Empresa Cliente</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-[#49454F]">Produto</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-[#49454F]">Driver</th>
                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-[#49454F]">Status</th>
                     <th class="px-4 py-3 text-center text-xs font-semibold uppercase text-[#49454F]">Ações</th>
                 </tr>
@@ -68,8 +70,16 @@
                 @forelse($clients as $client)
                 <tr class="text-[#1D1B20] transition hover:bg-[#F7F2FA]">
                     <td class="px-4 py-3">{{ $client->id }}</td>
-                    <td class="px-4 py-3 font-medium">{{ $client->nome }}</td>
-                    <td class="px-4 py-3">{{ $client->descricao ?? '-' }}</td>
+                    <td class="px-4 py-3 font-medium">{{ $client->descricao ?? $client->nome_banco }}</td>
+                    <td class="px-4 py-3">{{ $client->companyClient?->nome_fantasia ?? '-' }}</td>
+                    <td class="px-4 py-3">{{ $client->product?->nome ?? '-' }}</td>
+                    <td class="px-4 py-3">
+                        @if($client->driver_db)
+                            <span class="inline-flex items-center rounded-full bg-[#EADDFF] px-3 py-1 text-xs font-medium text-[#273F5B]">{{ $client->driver_db }}</span>
+                        @else
+                            -
+                        @endif
+                    </td>
                     <td class="px-4 py-3">
                         @if($client->status)
                             <span class="inline-flex items-center gap-1 rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700"><i class="fa-solid fa-circle text-[8px]"></i> Ativo</span>
@@ -93,7 +103,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="5" class="py-8 text-center text-[#79747E]">Nenhum cliente encontrado.</td>
+                    <td colspan="7" class="py-8 text-center text-[#79747E]">Nenhum cliente encontrado.</td>
                 </tr>
                 @endforelse
             </tbody>

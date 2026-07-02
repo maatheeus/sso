@@ -7,9 +7,9 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
-# SSO (Single Sign-On) - Inforgeneses
+# Centraliza - Inforgeneses
 
-Este projeto é um sistema de autenticação centralizada (SSO) desenvolvido em Laravel 13+ e PHP 8+, seguindo boas práticas de SOLID, Clean Code e arquitetura moderna. Ele provê autenticação, gerenciamento de usuários, integração com outros sistemas, e utiliza TailwindCSS para o frontend.
+Este projeto é o Centraliza, sistema de autenticação centralizada (SSO) desenvolvido em Laravel 13+ e PHP 8+, seguindo boas práticas de SOLID, Clean Code e arquitetura moderna. Ele provê autenticação, gerenciamento de usuários, integração com outros sistemas, e utiliza TailwindCSS para o frontend.
 
 ## Principais Tecnologias
 

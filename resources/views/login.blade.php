@@ -5,12 +5,12 @@
     <div class="w-full max-w-[500px] overflow-hidden rounded-sm bg-white shadow-[0_1px_4px_rgba(0,0,0,0.22)]">
         <div class="flex h-[116px] items-center justify-center border-b border-[#e4e4e4]">
             <div class="flex flex-col items-center justify-center gap-2 text-center">
-                <img src="{{ asset('images/inforgeneses-logo.svg') }}" alt="Inforgeneses" class="h-auto w-[180px]">
+                <img src="{{ asset('images/centraliza-logo.png') }}" alt="Inforgeneses" class="h-auto w-[180px]">
             </div>
         </div>
 
         <div class="px-8 pb-10 pt-8 sm:px-16">
-            <h1 class="mb-5 text-center text-[25px] font-normal leading-8 text-[#071a35]">SSO</h1>
+            <h1 class="mb-5 text-center text-[25px] font-normal leading-8 text-[#071a35]">Centraliza</h1>
 
             @if ($errors->any())
                 <div class="mb-4 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

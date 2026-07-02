@@ -1,77 +1,77 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace App\Http\Controllers;
 
-use App\Data\Dto\UserDTO;
+use App\Actions\Users\CreateUserAction;
+use App\Actions\Users\UpdateUserAction;
 use App\Http\Requests\UserIndexRequest;
 use App\Http\Requests\UserStoreRequest;
 use App\Http\Requests\UserUpdateRequest;
 use App\Models\User;
-use App\Repositories\GroupInforgenesesRepository;
+use App\Repositories\UserGroupRepository;
 use App\Repositories\UserRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
-class UserController extends Controller
+final class UserController extends Controller
 {
     public function __construct(
-        private UserRepository $userRepository,
-        private GroupInforgenesesRepository $groupRepository
-    ) {}
-
-    public function destroy(User $user): RedirectResponse
-    {
-        $user->delete();
-        return redirect()->route('users.index')->with('success', 'Usuário excluído com sucesso!');
+        private readonly UserRepository $userRepository,
+        private readonly UserGroupRepository $groupRepository,
+    ) {
+        $this->authorizeResource(User::class);
     }
 
     public function index(UserIndexRequest $request): View
     {
         $filters = $request->filters();
-        $users = $this->userRepository->paginateWithFilters($filters);
-        $total = $users->total();
+        $users   = $this->userRepository->paginateWithFilters($filters);
 
         return view('users.index', [
             'users' => $users,
-            'total' => $total,
+            'total' => $users->total(),
             ...$filters,
         ]);
     }
 
     public function create(): View
     {
-        $groups = $this->groupRepository->all();
-
-        return view('users.create', compact('groups'));
+        return view('users.create', ['groups' => $this->groupRepository->all()]);
     }
 
-    public function store(UserStoreRequest $request): RedirectResponse
+    public function store(UserStoreRequest $request, CreateUserAction $action): RedirectResponse
     {
-        $validated = $request->validated();
-        $userData = UserDTO::fromArray($validated);
-        $this->userRepository->createUser($userData);
+        $action->handle($request->validated());
 
-        return redirect()->route('users.index')->with('success', 'Usuário criado com sucesso!');
-    }
-
-    public function edit(User $user): View
-    {
-        $groups = $this->groupRepository->all();
-
-        return view('users.edit', compact('user', 'groups'));
-    }
-
-    public function update(UserUpdateRequest $request, User $user): RedirectResponse
-    {
-        $validated = $request->validated();
-        $userData = UserDTO::fromArray($validated);
-        $this->userRepository->updateUser($user, $userData);
-
-        return redirect()->route('users.index')->with('success', 'Usuário atualizado com sucesso!');
+        return to_route('users.index')->success(__('messages.users.created'));
     }
 
     public function show(User $user): View
     {
         return view('users.show', compact('user'));
+    }
+
+    public function edit(User $user): View
+    {
+        return view('users.edit', [
+            'user'   => $user,
+            'groups' => $this->groupRepository->all(),
+        ]);
+    }
+
+    public function update(UserUpdateRequest $request, User $user, UpdateUserAction $action): RedirectResponse
+    {
+        $action->handle($user, $request->validated());
+
+        return to_route('users.index')->success(__('messages.users.updated'));
+    }
+
+    public function destroy(User $user): RedirectResponse
+    {
+        $user->delete();
+
+        return to_route('users.index')->success(__('messages.users.deleted'));
     }
 }

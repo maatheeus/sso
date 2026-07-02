@@ -34,7 +34,7 @@
             </div>
             <div>
                 <dt class="font-semibold text-gray-700">Grupo</dt>
-                <dd class="text-gray-900">{{ $user->group?->nome_fantasia ?? '-' }}</dd>
+                <dd class="text-gray-900">{{ $user->group?->nome ?? '-' }}</dd>
             </div>
             <div>
                 <dt class="font-semibold text-gray-700">Acessar Sistemas?</dt>

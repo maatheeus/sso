@@ -14,20 +14,20 @@ class UserIndexRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'      => ['nullable', 'string', 'max:255'],
-            'status'    => ['nullable', 'in:ativo,inativo'],
-            'orderBy'   => ['nullable', 'in:created,nome'],
-            'order'     => ['nullable', 'in:asc,desc'],
+            'name'    => ['nullable', 'string', 'max:255'],
+            'status'  => ['nullable', 'in:ativo,inativo'],
+            'orderBy' => ['nullable', 'in:created,nome'],
+            'order'   => ['nullable', 'in:asc,desc'],
         ];
     }
 
     public function filters(): array
     {
         return [
-            'name'      => $this->input('name', ''),
-            'status'    => $this->input('status', ''),
-            'orderBy'   => $this->input('orderBy', 'created'),
-            'order'     => $this->input('order', 'desc'),
+            'name'    => $this->input('name', ''),
+            'status'  => $this->input('status', ''),
+            'orderBy' => $this->input('orderBy', 'created'),
+            'order'   => $this->input('order', 'desc'),
         ];
     }
 }

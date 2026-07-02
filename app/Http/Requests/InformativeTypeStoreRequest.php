@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
@@ -23,20 +25,9 @@ class InformativeTypeStoreRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'description' => 'descrição',
-            'initials'    => 'sigla',
-            'status'      => 'status',
-        ];
-    }
-
-    public function messages(): array
-    {
-        return [
-            'description.required' => 'O campo Descrição é obrigatório.',
-            'description.max'      => 'O campo Descrição deve ter no máximo 255 caracteres.',
-            'initials.max'         => 'O campo Sigla deve ter no máximo 2 caracteres.',
-            'status.required'      => 'O campo Status é obrigatório.',
-            'status.boolean'       => 'O campo Status deve ser verdadeiro ou falso.',
+            'description' => 'Descrição',
+            'initials'    => 'Sigla',
+            'status'      => 'Status',
         ];
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types = 1);
+
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
@@ -14,32 +16,44 @@ class ClientStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'        => ['required', 'string', 'max:50'],
-            'description' => ['nullable', 'string', 'max:50'],
-            'photo'       => ['nullable', 'string', 'max:50'],
-            'status'      => ['required', 'boolean'],
+            'company_client_id'   => ['nullable', 'integer', 'exists:empresas_clientes,id'],
+            'product_id'          => ['nullable', 'integer', 'exists:produtos,id'],
+            'company_code'        => ['nullable', 'string', 'max:10'],
+            'description'         => ['nullable', 'string', 'max:50'],
+            'database_name'       => ['required', 'string', 'max:100'],
+            'host'                => ['nullable', 'string', 'max:50'],
+            'driver'              => ['nullable', 'in:mssql,mysqli,postgre,postgres'],
+            'username'            => ['required', 'string', 'max:100'],
+            'password'            => ['required', 'string', 'max:100'],
+            'master_user'         => ['nullable', 'string', 'max:10'],
+            'status'              => ['required', 'boolean'],
+            'internal'            => ['required', 'boolean'],
+            'client_url'          => ['nullable', 'string', 'max:255'],
+            'activation_deadline' => ['nullable', 'date'],
+            'block_date'          => ['nullable', 'date'],
+            'activation_note'     => ['nullable', 'string'],
         ];
     }
 
     public function attributes(): array
     {
         return [
-            'name'        => 'nome',
-            'description' => 'descricao',
-            'photo'       => 'foto',
-            'status'      => 'status',
-        ];
-    }
-
-    public function messages(): array
-    {
-        return [
-            'name.required'   => 'O campo Nome é obrigatório.',
-            'name.max'        => 'O campo Nome deve ter no máximo 50 caracteres.',
-            'description.max' => 'O campo Descrição deve ter no máximo 50 caracteres.',
-            'photo.max'       => 'O campo Foto deve ter no máximo 50 caracteres.',
-            'status.required' => 'O campo Status é obrigatório.',
-            'status.boolean'  => 'O campo Status deve ser verdadeiro ou falso.',
+            'company_client_id'   => 'Empresa Cliente',
+            'product_id'          => 'Produto',
+            'company_code'        => 'Código da Empresa',
+            'description'         => 'Descrição',
+            'database_name'       => 'Nome do Banco',
+            'host'                => 'Host',
+            'driver'              => 'Driver',
+            'username'            => 'Usuário',
+            'password'            => 'Senha',
+            'master_user'         => 'Usuário Master',
+            'status'              => 'Status',
+            'internal'            => 'Interno',
+            'client_url'          => 'URL do Cliente',
+            'activation_deadline' => 'Prazo de Ativação',
+            'block_date'          => 'Data de Bloqueio',
+            'activation_note'     => 'Observação de Ativação',
         ];
     }
 }

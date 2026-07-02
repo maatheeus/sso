@@ -5,30 +5,55 @@ declare(strict_types = 1);
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Client extends Model
 {
     private const CACHE_VERSION_KEY = 'clients_cache_version';
 
-    protected $table = 'clientes';
+    protected $table = 'banco';
 
     protected $primaryKey = 'id';
 
     public $timestamps = false;
 
     protected $fillable = [
-        'nome',
-        'foto',
+        'empresas_clientes_id',
+        'produtos_id',
+        'codigo_empresa',
         'descricao',
-        'created',
+        'nome_banco',
+        'host',
+        'driver_db',
+        'usuario',
+        'senha',
+        'usuario_master',
         'status',
+        'interno',
+        'url_cliente',
+        'prazo_ativacao',
+        'data_bloquear',
+        'observacao_ativacao',
+        'created',
     ];
+
+    protected $hidden = ['senha'];
 
     protected static function booted(): void
     {
         static::created(fn () => self::refreshCacheVersion());
         static::updated(fn () => self::refreshCacheVersion());
         static::deleted(fn () => self::refreshCacheVersion());
+    }
+
+    public function companyClient(): BelongsTo
+    {
+        return $this->belongsTo(CompanyClient::class, 'empresas_clientes_id');
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class, 'produtos_id');
     }
 
     private static function refreshCacheVersion(): void

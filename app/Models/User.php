@@ -4,8 +4,10 @@ declare(strict_types = 1);
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\{Fillable, Hidden};
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -84,9 +86,14 @@ class User extends Authenticatable
         ];
     }
 
-    public function group()
+    public function group(): BelongsTo
     {
-        return $this->belongsTo(GroupInforgeneses::class, 'grupo_id');
+        return $this->belongsTo(UserGroup::class, 'grupo_id');
+    }
+
+    public function hasPermission(string $permission): bool
+    {
+        return in_array($permission, $this->group?->permissionSlugs() ?? [], true);
     }
 
     private static function refreshCacheVersion(): void
