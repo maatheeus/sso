@@ -2,7 +2,7 @@
 
 # Centraliza - Inforgeneses
 
-O Centraliza **não é** um sistema de autenticação para os demais sistemas da Inforgeneses — o login existente é apenas o acesso interno ao próprio painel administrativo. Seu propósito é centralizar dados e regras globais (usuários, clientes, permissões, informativos, FAQs) que os demais sistemas da empresa devem consumir/respeitar.
+Seu propósito é centralizar dados e regras globais (clientes, permissões, informativos, FAQs) que os demais sistemas da empresa devem consumir/respeitar.
 
 Desenvolvido em Laravel 13+ e PHP 8+, seguindo boas práticas de SOLID, Clean Code e arquitetura moderna. Utiliza TailwindCSS para o frontend.
 
