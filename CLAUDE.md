@@ -463,7 +463,6 @@ Examples include:
 
 - cache.md
 - legacy.md
-- password.md
 - pint.md
 - pre-commit.md
 - structure.md

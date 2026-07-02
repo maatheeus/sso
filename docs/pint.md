@@ -4,13 +4,7 @@ O projeto utiliza o [Laravel Pint](https://laravel.com/docs/13.x/pint) para gara
 
 ## Execução
 
-Para rodar o Pint manualmente:
-
-```bash
-docker-compose exec app ./vendor/bin/pint
-```
-
-Ou utilize o comando:
+Todo o ambiente roda em Docker — use o `Makefile`, não é necessário chamar o Docker diretamente:
 
 ```bash
 make pint

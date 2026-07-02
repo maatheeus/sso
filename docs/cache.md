@@ -25,10 +25,10 @@ REDIS_PORT=6379
 
 ## Limpeza manual
 
-Para limpar o cache manualmente:
+Todo o ambiente roda em Docker — use o `Makefile`, não é necessário chamar o Docker diretamente:
 
 ```bash
-docker-compose exec app php artisan cache:clear
+make cache-clear
 ```
 
 ## Observações

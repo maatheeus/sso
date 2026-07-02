@@ -1,8 +1,7 @@
-# Documentação do Projeto SSO
+# Documentação do Projeto Centraliza
 
-Esta pasta contém documentação detalhada sobre funcionalidades, padrões e integrações do projeto SSO.
+Esta pasta contém documentação detalhada sobre funcionalidades, padrões e integrações do Centraliza.
 
-- [password.md](password.md): Como funciona a geração de senha
 - [pint.md](pint.md): Padronização de código com Pint
 - [pre-commit.md](pre-commit.md): Pré-commit hook
 - [cache.md](cache.md): Estratégias de cache
