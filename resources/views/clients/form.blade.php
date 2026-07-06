@@ -42,6 +42,10 @@
                 <label for="description" class="{{ $labelClass }}">Descrição</label>
                 <input id="description" name="description" type="text" value="{{ old('description', $client->descricao ?? '') }}" maxlength="50" placeholder="Nome amigável do cadastro" class="{{ $fieldClass }}">
             </div>
+            <div>
+                <label for="cnpj" class="{{ $labelClass }}">CNPJ</label>
+                <input id="cnpj" name="cnpj" type="text" value="{{ old('cnpj', $client->cnpj ?? '') }}" maxlength="50" placeholder="00.000.000/0000-00" class="{{ $fieldClass }}">
+            </div>
         </div>
     </div>
 

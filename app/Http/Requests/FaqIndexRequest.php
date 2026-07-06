@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\SanitizesInput;
 use Illuminate\Foundation\Http\FormRequest;
 
 class FaqIndexRequest extends FormRequest
 {
+    use SanitizesInput;
+
     public function authorize(): bool
     {
         return auth()->check();
@@ -25,8 +28,8 @@ class FaqIndexRequest extends FormRequest
     public function filters(): array
     {
         return [
-            'question' => $this->input('question', ''),
-            'tag'      => $this->input('tag', ''),
+            'question' => $this->sanitizeValue($this->input('question', '')),
+            'tag'      => $this->sanitizeValue($this->input('tag', '')),
             'status'   => $this->input('status', ''),
             'orderBy'  => $this->input('orderBy', 'created'),
             'order'    => $this->input('order', 'desc'),

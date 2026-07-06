@@ -21,17 +21,17 @@ class CreateUserActionTest extends TestCase
 
         $this->createLegacyTables();
 
-        config()->set('auth.providers.users.salt', 'salt-de-teste');
+        config()->set('auth.providers.users.salt', 'test-salt');
 
         $this->action = app(CreateUserAction::class);
     }
 
-    public function test_handle_cria_usuario_no_banco(): void
+    public function test_handle_creates_user_in_database(): void
     {
         $user = $this->action->handle([
-            'name'               => 'Fulano de Tal',
-            'username'           => 'fulano',
-            'email'              => 'fulano@example.com',
+            'name'               => 'John Doe',
+            'username'           => 'johndoe',
+            'email'              => 'johndoe@example.com',
             'phone'              => '(11) 99999-9999',
             'can_access_systems' => '1',
             'status'             => '1',
@@ -44,9 +44,9 @@ class CreateUserActionTest extends TestCase
 
         $fresh = User::query()->findOrFail($user->id);
 
-        $this->assertSame('Fulano de Tal', $fresh->nome);
-        $this->assertSame('fulano', $fresh->login);
-        $this->assertSame('fulano@example.com', $fresh->email);
+        $this->assertSame('John Doe', $fresh->nome);
+        $this->assertSame('johndoe', $fresh->login);
+        $this->assertSame('johndoe@example.com', $fresh->email);
         $this->assertSame('(11) 99999-9999', $fresh->celular);
         $this->assertSame(1, (int) $fresh->acessarSistemas);
         $this->assertSame(1, (int) $fresh->status);
@@ -54,16 +54,16 @@ class CreateUserActionTest extends TestCase
         $this->assertNotNull($fresh->created);
     }
 
-    public function test_handle_gera_hash_da_senha_com_nome_e_salt(): void
+    public function test_handle_generates_password_hash_with_name_and_salt(): void
     {
         $user = $this->action->handle($this->validData(['password' => 'secret123']));
 
         $fresh = User::query()->findOrFail($user->id);
 
-        $this->assertSame(md5('Fulano de Tal' . 'salt-de-teste' . 'secret123'), $fresh->senha);
+        $this->assertSame(md5('John Doe' . 'test-salt' . 'secret123'), $fresh->senha);
     }
 
-    public function test_handle_sem_senha_deixa_senha_nula(): void
+    public function test_handle_without_password_leaves_password_null(): void
     {
         $user = $this->action->handle($this->validData());
 
@@ -72,7 +72,7 @@ class CreateUserActionTest extends TestCase
         $this->assertNull($fresh->senha);
     }
 
-    public function test_handle_converte_status_e_acesso_desativados(): void
+    public function test_handle_converts_disabled_status_and_access(): void
     {
         $user = $this->action->handle($this->validData([
             'can_access_systems' => '0',
@@ -88,9 +88,9 @@ class CreateUserActionTest extends TestCase
     private function validData(array $overrides = []): array
     {
         return array_merge([
-            'name'               => 'Fulano de Tal',
-            'username'           => 'fulano',
-            'email'              => 'fulano@example.com',
+            'name'               => 'John Doe',
+            'username'           => 'johndoe',
+            'email'              => 'johndoe@example.com',
             'phone'              => '(11) 99999-9999',
             'can_access_systems' => '1',
             'status'             => '1',

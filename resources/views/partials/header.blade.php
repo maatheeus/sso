@@ -7,7 +7,7 @@
         @endif
         <img src="{{ asset('images/inforgeneses-logo.svg') }}" alt="Inforgeneses" class="h-8 w-auto brightness-0 invert">
         <span class="text-gray-300">|</span>
-        <span>SSO</span>
+        <span>Centraliza</span>
     </div>
     <div class="flex items-center gap-3">
         @if(auth()->check())

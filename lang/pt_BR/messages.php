@@ -10,9 +10,12 @@ return [
     ],
 
     'clients' => [
-        'created' => 'Cliente criado com sucesso!',
-        'updated' => 'Cliente atualizado com sucesso!',
-        'deleted' => 'Cliente excluído com sucesso!',
+        'created'            => 'Cliente criado com sucesso!',
+        'updated'            => 'Cliente atualizado com sucesso!',
+        'deleted'            => 'Cliente excluído com sucesso!',
+        'cnpj_updated'       => 'CNPJ atualizado com sucesso!',
+        'status_activated'   => 'Cliente ativado com sucesso!',
+        'status_deactivated' => 'Cliente inativado com sucesso!',
     ],
 
     'informatives' => [

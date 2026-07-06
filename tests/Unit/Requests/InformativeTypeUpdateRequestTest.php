@@ -12,12 +12,12 @@ use Tests\TestCase;
 
 class InformativeTypeUpdateRequestTest extends TestCase
 {
-    public function test_estende_o_store_request(): void
+    public function test_extends_the_store_request(): void
     {
         $this->assertInstanceOf(InformativeTypeStoreRequest::class, new InformativeTypeUpdateRequest());
     }
 
-    public function test_herda_regras_mensagens_e_atributos_do_store(): void
+    public function test_inherits_rules_messages_and_attributes_from_store(): void
     {
         $store  = new InformativeTypeStoreRequest();
         $update = new InformativeTypeUpdateRequest();
@@ -27,12 +27,12 @@ class InformativeTypeUpdateRequestTest extends TestCase
         $this->assertSame($store->attributes(), $update->attributes());
     }
 
-    public function test_authorize_nega_visitante(): void
+    public function test_authorize_denies_guest(): void
     {
         $this->assertFalse((new InformativeTypeUpdateRequest())->authorize());
     }
 
-    public function test_authorize_permite_usuario_autenticado(): void
+    public function test_authorize_allows_authenticated_user(): void
     {
         $user     = new User();
         $user->id = 1;
@@ -41,19 +41,19 @@ class InformativeTypeUpdateRequestTest extends TestCase
         $this->assertTrue((new InformativeTypeUpdateRequest())->authorize());
     }
 
-    public function test_dados_validos_passam(): void
+    public function test_valid_data_passes(): void
     {
         $request = new InformativeTypeUpdateRequest();
 
         $validator = Validator::make([
-            'description' => 'Aviso',
+            'description' => 'Notice',
             'status'      => '0',
         ], $request->rules(), $request->messages(), $request->attributes());
 
         $this->assertFalse($validator->fails());
     }
 
-    public function test_descricao_obrigatoria_reprova_quando_ausente(): void
+    public function test_required_description_fails_when_missing(): void
     {
         $request = new InformativeTypeUpdateRequest();
 

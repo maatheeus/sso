@@ -39,7 +39,7 @@ class UserGroupRepositoryTest extends TestCase
         ], $overrides));
     }
 
-    public function test_all_retorna_apenas_grupos_ativos_ordenados_por_nome(): void
+    public function test_all_returns_only_active_groups_ordered_by_name(): void
     {
         $this->makeGroup(['nome' => 'Zeta', 'status' => 1]);
         $this->makeGroup(['nome' => 'Alfa', 'status' => 1]);
@@ -51,32 +51,31 @@ class UserGroupRepositoryTest extends TestCase
         $this->assertSame(['Alfa', 'Zeta'], $result->pluck('nome')->all());
     }
 
-    public function test_all_retorna_modelos_hidratados_de_user_group(): void
+    public function test_all_returns_hydrated_user_group_models(): void
     {
-        $grupo = $this->makeGroup(['nome' => 'Suporte', 'descricao' => 'Equipe de suporte']);
+        $group = $this->makeGroup(['nome' => 'Support', 'descricao' => 'Support team']);
 
         $result = $this->repository->all();
 
         $this->assertInstanceOf(UserGroup::class, $result->first());
-        $this->assertSame($grupo->id, $result->first()->id);
-        $this->assertSame('Suporte', $result->first()->nome);
-        $this->assertSame('Equipe de suporte', $result->first()->descricao);
+        $this->assertSame($group->id, $result->first()->id);
+        $this->assertSame('Support', $result->first()->nome);
+        $this->assertSame('Support team', $result->first()->descricao);
     }
 
-    public function test_all_retorna_colecao_vazia_sem_grupos_ativos(): void
+    public function test_all_returns_empty_collection_without_active_groups(): void
     {
         $this->makeGroup(['status' => 0]);
 
         $this->assertCount(0, $this->repository->all());
     }
 
-    public function test_segunda_chamada_usa_cache(): void
+    public function test_second_call_uses_cache(): void
     {
         $this->makeGroup();
 
         $this->assertCount(1, $this->repository->all());
 
-        // Insert direto via query builder não dispara eventos nem limpa o cache
         DB::table('grupo_usuarios')->insert([
             'nome'   => 'Fantasma',
             'status' => 1,
@@ -86,19 +85,19 @@ class UserGroupRepositoryTest extends TestCase
         $this->assertTrue(cache()->has('user_groups_all'));
     }
 
-    public function test_criar_grupo_via_model_limpa_o_cache(): void
+    public function test_creating_group_via_model_clears_the_cache(): void
     {
         $this->makeGroup(['nome' => 'Original']);
 
         $this->assertCount(1, $this->repository->all());
 
-        $this->makeGroup(['nome' => 'Novo Grupo']);
+        $this->makeGroup(['nome' => 'New Group']);
 
         $this->assertFalse(cache()->has('user_groups_all'));
 
         $result = $this->repository->all();
 
         $this->assertCount(2, $result);
-        $this->assertContains('Novo Grupo', $result->pluck('nome')->all());
+        $this->assertContains('New Group', $result->pluck('nome')->all());
     }
 }

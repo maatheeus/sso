@@ -24,14 +24,14 @@ class UpdateFaqActionTest extends TestCase
         $this->action = app(UpdateFaqAction::class);
     }
 
-    public function test_handle_atualiza_os_dados_da_faq(): void
+    public function test_handle_updates_faq_data(): void
     {
         $faq = $this->createFaq();
 
         $result = $this->action->handle($faq, [
-            'question' => 'Pergunta atualizada?',
-            'answer'   => 'Resposta atualizada.',
-            'tag'      => 'atualizada',
+            'question' => 'Updated question?',
+            'answer'   => 'Updated answer.',
+            'tag'      => 'updated',
             'status'   => '0',
             'user_id'  => '99',
         ]);
@@ -40,20 +40,20 @@ class UpdateFaqActionTest extends TestCase
 
         $fresh = Faq::query()->findOrFail($faq->id);
 
-        $this->assertSame('Pergunta atualizada?', $fresh->pergunta);
-        $this->assertSame('Resposta atualizada.', $fresh->resposta);
-        $this->assertSame('atualizada', $fresh->tag);
+        $this->assertSame('Updated question?', $fresh->pergunta);
+        $this->assertSame('Updated answer.', $fresh->resposta);
+        $this->assertSame('updated', $fresh->tag);
         $this->assertSame(0, (int) $fresh->status);
         $this->assertSame(99, (int) $fresh->usuario_id);
     }
 
-    public function test_handle_nao_altera_a_data_de_criacao(): void
+    public function test_handle_does_not_change_creation_date(): void
     {
         $faq             = $this->createFaq();
         $createdOriginal = $faq->created;
 
         $this->action->handle($faq, [
-            'question' => 'Pergunta atualizada?',
+            'question' => 'Updated question?',
             'status'   => '1',
         ]);
 
@@ -65,8 +65,8 @@ class UpdateFaqActionTest extends TestCase
     private function createFaq(): Faq
     {
         $faq             = new Faq();
-        $faq->pergunta   = 'Pergunta original?';
-        $faq->resposta   = 'Resposta original.';
+        $faq->pergunta   = 'Original question?';
+        $faq->resposta   = 'Original answer.';
         $faq->tag        = 'original';
         $faq->status     = 1;
         $faq->usuario_id = 42;

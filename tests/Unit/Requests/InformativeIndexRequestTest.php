@@ -13,12 +13,12 @@ use Tests\TestCase;
 
 class InformativeIndexRequestTest extends TestCase
 {
-    public function test_authorize_nega_visitante(): void
+    public function test_authorize_denies_guest(): void
     {
         $this->assertFalse((new InformativeIndexRequest())->authorize());
     }
 
-    public function test_authorize_permite_usuario_autenticado(): void
+    public function test_authorize_allows_authenticated_user(): void
     {
         $user     = new User();
         $user->id = 1;
@@ -27,26 +27,26 @@ class InformativeIndexRequestTest extends TestCase
         $this->assertTrue((new InformativeIndexRequest())->authorize());
     }
 
-    public function test_dados_vazios_passam(): void
+    public function test_empty_data_passes(): void
     {
         $this->assertFalse($this->makeValidator([])->fails());
     }
 
-    public static function niveisValidos(): array
+    public static function validLevels(): array
     {
         return [
-            'nivel P' => ['P'],
-            'nivel M' => ['M'],
-            'nivel L' => ['L'],
+            'level P' => ['P'],
+            'level M' => ['M'],
+            'level L' => ['L'],
         ];
     }
 
-    #[DataProvider('niveisValidos')]
-    public function test_dados_validos_passam(string $nivel): void
+    #[DataProvider('validLevels')]
+    public function test_valid_data_passes(string $level): void
     {
         $validator = $this->makeValidator([
             'title'   => 'Manutenção programada',
-            'level'   => $nivel,
+            'level'   => $level,
             'status'  => 'ativo',
             'orderBy' => 'titulo',
             'order'   => 'asc',
@@ -55,28 +55,28 @@ class InformativeIndexRequestTest extends TestCase
         $this->assertFalse($validator->fails());
     }
 
-    public static function dadosInvalidos(): array
+    public static function invalidData(): array
     {
         return [
-            'title acima de 255' => [['title' => str_repeat('a', 256)], 'title'],
-            'title nao string'   => [['title' => 123], 'title'],
-            'level invalido'     => [['level' => 'X'], 'level'],
-            'status invalido'    => [['status' => 'pendente'], 'status'],
-            'orderBy invalido'   => [['orderBy' => 'id'], 'orderBy'],
-            'order invalido'     => [['order' => 'aleatorio'], 'order'],
+            'title over 255'   => [['title' => str_repeat('a', 256)], 'title'],
+            'title not string' => [['title' => 123], 'title'],
+            'level invalid'    => [['level' => 'X'], 'level'],
+            'status invalid'   => [['status' => 'pendente'], 'status'],
+            'orderBy invalid'  => [['orderBy' => 'id'], 'orderBy'],
+            'order invalid'    => [['order' => 'aleatorio'], 'order'],
         ];
     }
 
-    #[DataProvider('dadosInvalidos')]
-    public function test_dados_invalidos_reprovam(array $dados, string $campo): void
+    #[DataProvider('invalidData')]
+    public function test_invalid_data_fails(array $data, string $field): void
     {
-        $validator = $this->makeValidator($dados);
+        $validator = $this->makeValidator($data);
 
         $this->assertTrue($validator->fails());
-        $this->assertArrayHasKey($campo, $validator->errors()->toArray());
+        $this->assertArrayHasKey($field, $validator->errors()->toArray());
     }
 
-    public function test_filters_retorna_padroes_quando_sem_entrada(): void
+    public function test_filters_returns_defaults_when_no_input(): void
     {
         $request = InformativeIndexRequest::create('/informatives', 'GET');
 
@@ -89,7 +89,7 @@ class InformativeIndexRequestTest extends TestCase
         ], $request->filters());
     }
 
-    public function test_filters_retorna_valores_informados(): void
+    public function test_filters_returns_provided_values(): void
     {
         $request = InformativeIndexRequest::create('/informatives', 'GET', [
             'title'   => 'Aviso',
@@ -108,10 +108,19 @@ class InformativeIndexRequestTest extends TestCase
         ], $request->filters());
     }
 
-    private function makeValidator(array $dados): ValidatorInstance
+    public function test_filters_sanitizes_html_tags_and_whitespace_from_title(): void
+    {
+        $request = InformativeIndexRequest::create('/informatives', 'GET', [
+            'title' => '  <script>alert(1)</script>Aviso  ',
+        ]);
+
+        $this->assertSame('alert(1)Aviso', $request->filters()['title']);
+    }
+
+    private function makeValidator(array $data): ValidatorInstance
     {
         $request = new InformativeIndexRequest();
 
-        return Validator::make($dados, $request->rules(), $request->messages(), $request->attributes());
+        return Validator::make($data, $request->rules(), $request->messages(), $request->attributes());
     }
 }

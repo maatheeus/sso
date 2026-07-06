@@ -68,71 +68,82 @@ class ClientRepositoryTest extends TestCase
         ], $overrides));
     }
 
-    public function test_pagina_sem_filtros_ordena_por_created_desc(): void
+    public function test_paginate_without_filters_orders_by_created_desc(): void
     {
-        $antigo  = $this->makeClient(['created' => '2026-01-01 00:00:00']);
-        $recente = $this->makeClient(['created' => '2026-03-01 00:00:00']);
+        $old    = $this->makeClient(['created' => '2026-01-01 00:00:00']);
+        $recent = $this->makeClient(['created' => '2026-03-01 00:00:00']);
 
         $result = $this->repository->paginateWithFilters();
 
         $this->assertSame(2, $result->total());
         $this->assertSame(10, $result->perPage());
         $this->assertSame(
-            [$recente->id, $antigo->id],
+            [$recent->id, $old->id],
             $result->getCollection()->pluck('id')->all()
         );
     }
 
-    public function test_filtra_por_nome_na_descricao(): void
+    public function test_filters_by_name_in_description(): void
     {
-        $alvo = $this->makeClient(['descricao' => 'Prefeitura Municipal']);
+        $target = $this->makeClient(['descricao' => 'Prefeitura Municipal']);
         $this->makeClient(['descricao' => 'Escola Estadual']);
 
         $result = $this->repository->paginateWithFilters(['name' => 'Prefeitura']);
 
         $this->assertSame(1, $result->total());
-        $this->assertSame($alvo->id, $result->getCollection()->first()->id);
+        $this->assertSame($target->id, $result->getCollection()->first()->id);
     }
 
-    public function test_filtra_por_nome_no_nome_banco(): void
+    public function test_filters_by_name_in_database_name(): void
     {
-        $alvo = $this->makeClient(['descricao' => 'Sem Match', 'nome_banco' => 'db_prefeitura']);
+        $target = $this->makeClient(['descricao' => 'Sem Match', 'nome_banco' => 'db_prefeitura']);
         $this->makeClient(['descricao' => 'Outro', 'nome_banco' => 'db_escola']);
 
         $result = $this->repository->paginateWithFilters(['name' => 'prefeitura']);
 
         $this->assertSame(1, $result->total());
-        $this->assertSame($alvo->id, $result->getCollection()->first()->id);
+        $this->assertSame($target->id, $result->getCollection()->first()->id);
     }
 
-    public function test_filtra_por_status_ativo(): void
+    public function test_filters_by_name_in_cnpj(): void
     {
-        $ativo = $this->makeClient(['status' => 1]);
+        $target = $this->makeClient(['descricao' => 'Sem Match', 'cnpj' => '11.111.111/0001-11']);
+        $this->makeClient(['descricao' => 'Outro', 'cnpj' => '22.222.222/0001-22']);
+
+        $result = $this->repository->paginateWithFilters(['name' => '11.111.111']);
+
+        $this->assertSame(1, $result->total());
+        $this->assertSame($target->id, $result->getCollection()->first()->id);
+    }
+
+    public function test_filters_by_active_status(): void
+    {
+        $active = $this->makeClient(['status' => 1]);
         $this->makeClient(['status' => 0]);
         $this->makeClient(['status' => null]);
 
         $result = $this->repository->paginateWithFilters(['status' => 'ativo']);
 
         $this->assertSame(1, $result->total());
-        $this->assertSame($ativo->id, $result->getCollection()->first()->id);
+        $this->assertSame($active->id, $result->getCollection()->first()->id);
     }
 
-    public function test_filtra_por_status_inativo_inclui_status_nulo(): void
+    public function test_filters_by_inactive_status_includes_null_status(): void
     {
         $this->makeClient(['status' => 1]);
-        $inativo = $this->makeClient(['status' => 0, 'created' => '2026-02-01 00:00:00']);
-        $nulo    = $this->makeClient(['status' => null, 'created' => '2026-01-01 00:00:00']);
+        $inactive   = $this->makeClient(['status' => 0, 'created' => '2026-02-01 00:00:00']);
+        $nullStatus = $this->makeClient(['status' => null, 'created' => '2026-01-01 00:00:00']);
 
         $result = $this->repository->paginateWithFilters(['status' => 'inativo']);
 
         $this->assertSame(2, $result->total());
         $this->assertSame(
-            [$inativo->id, $nulo->id],
+            [$inactive->id, $nullStatus->id],
             $result->getCollection()->pluck('id')->all()
         );
     }
 
-    public function test_ordena_por_nome_asc_e_desc(): void
+    public function test_orders_by_name_asc_and_desc(): void
     {
         $bravo = $this->makeClient(['descricao' => 'Bravo', 'created' => '2026-01-01 00:00:00']);
         $alfa  = $this->makeClient(['descricao' => 'Alfa', 'created' => '2026-02-01 00:00:00']);
@@ -144,7 +155,7 @@ class ClientRepositoryTest extends TestCase
         $this->assertSame([$bravo->id, $alfa->id], $desc->getCollection()->pluck('id')->all());
     }
 
-    public function test_paginacao_respeita_per_page(): void
+    public function test_pagination_respects_per_page(): void
     {
         collect(range(1, 3))->each(fn () => $this->makeClient());
 
@@ -155,9 +166,9 @@ class ClientRepositoryTest extends TestCase
         $this->assertCount(2, $result->getCollection());
     }
 
-    public function test_itens_carregam_relacoes_de_empresa_e_produto(): void
+    public function test_items_load_company_and_product_relations(): void
     {
-        DB::table('empresas_clientes')->insert(['id' => 7, 'nome' => 'Empresa', 'nome_fantasia' => 'Empresa Fantasia']);
+        DB::table('empresas_clientes')->insert(['id' => 7, 'nome' => 'Empresa', 'nome_fantasia' => 'Empresa Fantasia', 'cnpj' => '11.111.111/0001-11']);
         DB::table('produtos')->insert(['id' => 9, 'nome' => 'Produto X']);
 
         $this->makeClient(['empresas_clientes_id' => 7, 'produtos_id' => 9]);
@@ -167,10 +178,11 @@ class ClientRepositoryTest extends TestCase
         $this->assertTrue($item->relationLoaded('companyClient'));
         $this->assertTrue($item->relationLoaded('product'));
         $this->assertSame('Empresa Fantasia', $item->companyClient->nome_fantasia);
+        $this->assertSame('11.111.111/0001-11', $item->companyClient->cnpj);
         $this->assertSame('Produto X', $item->product->nome);
     }
 
-    public function test_segunda_chamada_com_mesmos_filtros_usa_cache(): void
+    public function test_second_call_with_same_filters_uses_cache(): void
     {
         $this->makeClient();
 
@@ -187,21 +199,21 @@ class ClientRepositoryTest extends TestCase
         $this->assertSame(1, $this->repository->paginateWithFilters()->total());
     }
 
-    public function test_criar_cliente_invalida_o_cache_via_versao(): void
+    public function test_creating_client_invalidates_cache_via_version(): void
     {
         $this->makeClient();
 
         $this->assertSame(1, $this->repository->paginateWithFilters()->total());
 
-        $versaoAntes = cache()->get('clients_cache_version');
+        $versionBefore = cache()->get('clients_cache_version');
         $this->makeClient();
-        $versaoDepois = cache()->get('clients_cache_version');
+        $versionAfter = cache()->get('clients_cache_version');
 
-        $this->assertGreaterThan($versaoAntes, $versaoDepois);
+        $this->assertGreaterThan($versionBefore, $versionAfter);
         $this->assertSame(2, $this->repository->paginateWithFilters()->total());
     }
 
-    public function test_create_client_preenche_todos_os_campos_incluindo_conexao(): void
+    public function test_create_client_fills_all_fields_including_connection(): void
     {
         Carbon::setTestNow('2026-06-15 12:00:00');
 
@@ -228,14 +240,14 @@ class ClientRepositoryTest extends TestCase
         $this->assertSame('2026-06-15 12:00:00', $fresh->created);
     }
 
-    public function test_create_client_sem_password_grava_senha_vazia(): void
+    public function test_create_client_without_password_saves_empty_password(): void
     {
         $client = $this->repository->createClient($this->makeDto(['password' => null]));
 
         $this->assertSame('', $client->fresh()->senha);
     }
 
-    public function test_update_client_nao_altera_dados_de_conexao_nem_created(): void
+    public function test_update_client_does_not_change_connection_data_or_created(): void
     {
         $client = $this->makeClient([
             'nome_banco' => 'banco_original',
@@ -269,5 +281,34 @@ class ClientRepositoryTest extends TestCase
         $this->assertSame('usuario_original', $fresh->usuario);
         $this->assertSame('senha_original', $fresh->senha);
         $this->assertSame('2026-01-01 00:00:00', $fresh->created);
+    }
+
+    public function test_toggle_status_deactivates_active_client(): void
+    {
+        $client = $this->makeClient(['status' => 1]);
+
+        $this->repository->toggleStatus($client);
+
+        $this->assertSame(0, (int) Client::query()->findOrFail($client->id)->status);
+    }
+
+    public function test_toggle_status_activates_inactive_client(): void
+    {
+        $client = $this->makeClient(['status' => 0]);
+
+        $this->repository->toggleStatus($client);
+
+        $this->assertSame(1, (int) Client::query()->findOrFail($client->id)->status);
+    }
+
+    public function test_update_cnpj_persists_new_value_for_client_only(): void
+    {
+        $client  = $this->makeClient(['cnpj' => '11.111.111/0001-11']);
+        $sibling = $this->makeClient(['cnpj' => '11.111.111/0001-11']);
+
+        $this->repository->updateCnpj($client, '22.222.222/0001-22');
+
+        $this->assertSame('22.222.222/0001-22', Client::query()->findOrFail($client->id)->cnpj);
+        $this->assertSame('11.111.111/0001-11', Client::query()->findOrFail($sibling->id)->cnpj);
     }
 }

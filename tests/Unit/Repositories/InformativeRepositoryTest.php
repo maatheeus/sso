@@ -58,56 +58,56 @@ class InformativeRepositoryTest extends TestCase
         ], $overrides));
     }
 
-    public function test_pagina_sem_filtros_ordena_por_created_desc(): void
+    public function test_paginate_without_filters_orders_by_created_desc(): void
     {
-        $antigo  = $this->makeInformative(['created' => '2026-01-01 00:00:00']);
-        $recente = $this->makeInformative(['created' => '2026-03-01 00:00:00']);
+        $old    = $this->makeInformative(['created' => '2026-01-01 00:00:00']);
+        $recent = $this->makeInformative(['created' => '2026-03-01 00:00:00']);
 
         $result = $this->repository->paginateWithFilters();
 
         $this->assertSame(2, $result->total());
         $this->assertSame(10, $result->perPage());
         $this->assertSame(
-            [$recente->id, $antigo->id],
+            [$recent->id, $old->id],
             $result->getCollection()->pluck('id')->all()
         );
     }
 
-    public function test_filtra_por_titulo_com_like(): void
+    public function test_filters_by_title_using_like(): void
     {
-        $alvo = $this->makeInformative(['titulo' => 'Manutencao programada']);
+        $target = $this->makeInformative(['titulo' => 'Manutencao programada']);
         $this->makeInformative(['titulo' => 'Nova funcionalidade']);
 
         $result = $this->repository->paginateWithFilters(['title' => 'Manutencao']);
 
         $this->assertSame(1, $result->total());
-        $this->assertSame($alvo->id, $result->getCollection()->first()->id);
+        $this->assertSame($target->id, $result->getCollection()->first()->id);
     }
 
-    public function test_filtra_por_nivel(): void
+    public function test_filters_by_level(): void
     {
-        $alvo = $this->makeInformative(['nivel' => 'cliente']);
+        $target = $this->makeInformative(['nivel' => 'cliente']);
         $this->makeInformative(['nivel' => 'produto']);
 
         $result = $this->repository->paginateWithFilters(['level' => 'cliente']);
 
         $this->assertSame(1, $result->total());
-        $this->assertSame($alvo->id, $result->getCollection()->first()->id);
+        $this->assertSame($target->id, $result->getCollection()->first()->id);
     }
 
-    public function test_filtra_por_status_ativo_e_inativo(): void
+    public function test_filters_by_active_and_inactive_status(): void
     {
-        $ativo   = $this->makeInformative(['status' => 1]);
-        $inativo = $this->makeInformative(['status' => 0]);
+        $active   = $this->makeInformative(['status' => 1]);
+        $inactive = $this->makeInformative(['status' => 0]);
 
-        $ativos = $this->repository->paginateWithFilters(['status' => 'ativo']);
-        $this->assertSame([$ativo->id], $ativos->getCollection()->pluck('id')->all());
+        $activeResult = $this->repository->paginateWithFilters(['status' => 'ativo']);
+        $this->assertSame([$active->id], $activeResult->getCollection()->pluck('id')->all());
 
-        $inativos = $this->repository->paginateWithFilters(['status' => 'inativo']);
-        $this->assertSame([$inativo->id], $inativos->getCollection()->pluck('id')->all());
+        $inactiveResult = $this->repository->paginateWithFilters(['status' => 'inativo']);
+        $this->assertSame([$inactive->id], $inactiveResult->getCollection()->pluck('id')->all());
     }
 
-    public function test_ordena_por_titulo_asc_e_desc(): void
+    public function test_orders_by_title_asc_and_desc(): void
     {
         $b = $this->makeInformative(['titulo' => 'B titulo', 'created' => '2026-01-01 00:00:00']);
         $a = $this->makeInformative(['titulo' => 'A titulo', 'created' => '2026-02-01 00:00:00']);
@@ -119,7 +119,7 @@ class InformativeRepositoryTest extends TestCase
         $this->assertSame([$b->id, $a->id], $desc->getCollection()->pluck('id')->all());
     }
 
-    public function test_paginacao_respeita_per_page(): void
+    public function test_pagination_respects_per_page(): void
     {
         collect(range(1, 3))->each(fn () => $this->makeInformative());
 
@@ -130,7 +130,7 @@ class InformativeRepositoryTest extends TestCase
         $this->assertCount(2, $result->getCollection());
     }
 
-    public function test_itens_carregam_relacoes(): void
+    public function test_items_load_relations(): void
     {
         DB::table('empresas_clientes')->insert(['id' => 6, 'nome' => 'Empresa']);
         DB::table('produtos')->insert(['id' => 5, 'nome' => 'Produto Y']);
@@ -154,7 +154,7 @@ class InformativeRepositoryTest extends TestCase
         $this->assertSame('Produto Y', $item->product->nome);
     }
 
-    public function test_segunda_chamada_com_mesmos_filtros_usa_cache(): void
+    public function test_second_call_with_same_filters_uses_cache(): void
     {
         $this->makeInformative();
 
@@ -169,21 +169,21 @@ class InformativeRepositoryTest extends TestCase
         $this->assertSame(1, $this->repository->paginateWithFilters()->total());
     }
 
-    public function test_criar_informativo_invalida_o_cache_via_versao(): void
+    public function test_creating_informative_invalidates_cache_via_version(): void
     {
         $this->makeInformative();
 
         $this->assertSame(1, $this->repository->paginateWithFilters()->total());
 
-        $versaoAntes = cache()->get('informatives_cache_version');
+        $versionBefore = cache()->get('informatives_cache_version');
         $this->makeInformative();
-        $versaoDepois = cache()->get('informatives_cache_version');
+        $versionAfter = cache()->get('informatives_cache_version');
 
-        $this->assertGreaterThan($versaoAntes, $versaoDepois);
+        $this->assertGreaterThan($versionBefore, $versionAfter);
         $this->assertSame(2, $this->repository->paginateWithFilters()->total());
     }
 
-    public function test_create_informative_preenche_todos_os_campos(): void
+    public function test_create_informative_fills_all_fields(): void
     {
         Carbon::setTestNow('2026-06-15 12:00:00');
 
@@ -205,7 +205,7 @@ class InformativeRepositoryTest extends TestCase
         $this->assertSame('2026-06-15 12:00:00', $fresh->created);
     }
 
-    public function test_update_informative_atualiza_campos_sem_alterar_created(): void
+    public function test_update_informative_updates_fields_without_changing_created(): void
     {
         $informative = $this->makeInformative(['created' => '2026-01-01 00:00:00']);
 

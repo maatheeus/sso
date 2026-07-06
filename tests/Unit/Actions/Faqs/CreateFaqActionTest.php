@@ -24,12 +24,12 @@ class CreateFaqActionTest extends TestCase
         $this->action = app(CreateFaqAction::class);
     }
 
-    public function test_handle_cria_faq_com_todos_os_campos(): void
+    public function test_handle_creates_faq_with_all_fields(): void
     {
         $faq = $this->action->handle([
-            'question' => 'Como redefinir a senha?',
-            'answer'   => 'Acesse o menu de configurações.',
-            'tag'      => 'senha',
+            'question' => 'How to reset the password?',
+            'answer'   => 'Go to the settings menu.',
+            'tag'      => 'password',
             'status'   => '1',
             'user_id'  => '42',
         ]);
@@ -39,24 +39,24 @@ class CreateFaqActionTest extends TestCase
 
         $fresh = Faq::query()->findOrFail($faq->id);
 
-        $this->assertSame('Como redefinir a senha?', $fresh->pergunta);
-        $this->assertSame('Acesse o menu de configurações.', $fresh->resposta);
-        $this->assertSame('senha', $fresh->tag);
+        $this->assertSame('How to reset the password?', $fresh->pergunta);
+        $this->assertSame('Go to the settings menu.', $fresh->resposta);
+        $this->assertSame('password', $fresh->tag);
         $this->assertSame(1, (int) $fresh->status);
         $this->assertSame(42, (int) $fresh->usuario_id);
         $this->assertNotNull($fresh->created);
     }
 
-    public function test_handle_sem_usuario_e_sem_autenticacao_deixa_usuario_nulo(): void
+    public function test_handle_without_user_and_without_authentication_leaves_user_null(): void
     {
         $faq = $this->action->handle([
-            'question' => 'Pergunta mínima?',
+            'question' => 'Minimal question?',
             'status'   => '0',
         ]);
 
         $fresh = Faq::query()->findOrFail($faq->id);
 
-        $this->assertSame('Pergunta mínima?', $fresh->pergunta);
+        $this->assertSame('Minimal question?', $fresh->pergunta);
         $this->assertNull($fresh->resposta);
         $this->assertNull($fresh->tag);
         $this->assertSame(0, (int) $fresh->status);

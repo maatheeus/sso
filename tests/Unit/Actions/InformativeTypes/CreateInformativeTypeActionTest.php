@@ -24,11 +24,11 @@ class CreateInformativeTypeActionTest extends TestCase
         $this->action = app(CreateInformativeTypeAction::class);
     }
 
-    public function test_handle_cria_tipo_de_informativo(): void
+    public function test_handle_creates_informative_type(): void
     {
         $informativeType = $this->action->handle([
-            'description' => 'Comunicado Geral',
-            'initials'    => 'CG',
+            'description' => 'General Announcement',
+            'initials'    => 'GA',
             'status'      => '1',
         ]);
 
@@ -37,22 +37,22 @@ class CreateInformativeTypeActionTest extends TestCase
 
         $fresh = InformativeType::query()->findOrFail($informativeType->id);
 
-        $this->assertSame('Comunicado Geral', $fresh->descricao);
-        $this->assertSame('CG', $fresh->sigla);
+        $this->assertSame('General Announcement', $fresh->descricao);
+        $this->assertSame('GA', $fresh->sigla);
         $this->assertSame(1, (int) $fresh->status);
         $this->assertNotNull($fresh->created);
     }
 
-    public function test_handle_sem_sigla_deixa_sigla_nula(): void
+    public function test_handle_without_initials_leaves_initials_null(): void
     {
         $informativeType = $this->action->handle([
-            'description' => 'Sem Sigla',
+            'description' => 'No Initials',
             'status'      => '0',
         ]);
 
         $fresh = InformativeType::query()->findOrFail($informativeType->id);
 
-        $this->assertSame('Sem Sigla', $fresh->descricao);
+        $this->assertSame('No Initials', $fresh->descricao);
         $this->assertNull($fresh->sigla);
         $this->assertSame(0, (int) $fresh->status);
     }

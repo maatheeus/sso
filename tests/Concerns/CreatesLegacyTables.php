@@ -7,10 +7,6 @@ namespace Tests\Concerns;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * As tabelas legadas (grupo_usuarios, usuarios, banco) não possuem migrations.
- * Este trait as recria no sqlite de teste com as colunas que o código usa.
- */
 trait CreatesLegacyTables
 {
     protected function createLegacyTables(): void
@@ -49,6 +45,7 @@ trait CreatesLegacyTables
                 $table->unsignedInteger('empresas_clientes_id')->nullable();
                 $table->unsignedInteger('produtos_id')->nullable();
                 $table->string('codigo_empresa', 10)->nullable();
+                $table->string('cnpj', 50)->nullable();
                 $table->string('descricao', 50)->nullable();
                 $table->string('nome_banco', 100);
                 $table->string('host', 50)->nullable();

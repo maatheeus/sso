@@ -59,11 +59,11 @@ class UserRepositoryTest extends TestCase
         ], $overrides));
     }
 
-    public function test_pagina_sem_filtros_ordena_por_created_desc(): void
+    public function test_paginate_without_filters_orders_by_created_desc(): void
     {
-        $antigo  = $this->makeUser(['created' => '2026-01-01 00:00:00']);
-        $recente = $this->makeUser(['created' => '2026-03-01 00:00:00']);
-        $mediano = $this->makeUser(['created' => '2026-02-01 00:00:00']);
+        $old    = $this->makeUser(['created' => '2026-01-01 00:00:00']);
+        $recent = $this->makeUser(['created' => '2026-03-01 00:00:00']);
+        $middle = $this->makeUser(['created' => '2026-02-01 00:00:00']);
 
         $result = $this->repository->paginateWithFilters();
 
@@ -71,25 +71,25 @@ class UserRepositoryTest extends TestCase
         $this->assertSame(10, $result->perPage());
         $this->assertSame(1, $result->currentPage());
         $this->assertSame(
-            [$recente->id, $mediano->id, $antigo->id],
+            [$recent->id, $middle->id, $old->id],
             $result->getCollection()->pluck('id')->all()
         );
     }
 
-    public function test_ordena_por_created_asc(): void
+    public function test_orders_by_created_asc(): void
     {
-        $antigo  = $this->makeUser(['created' => '2026-01-01 00:00:00']);
-        $recente = $this->makeUser(['created' => '2026-03-01 00:00:00']);
+        $old    = $this->makeUser(['created' => '2026-01-01 00:00:00']);
+        $recent = $this->makeUser(['created' => '2026-03-01 00:00:00']);
 
         $result = $this->repository->paginateWithFilters(['order' => 'asc']);
 
         $this->assertSame(
-            [$antigo->id, $recente->id],
+            [$old->id, $recent->id],
             $result->getCollection()->pluck('id')->all()
         );
     }
 
-    public function test_filtra_por_nome_com_like(): void
+    public function test_filters_by_name_using_like(): void
     {
         $maria = $this->makeUser(['nome' => 'Maria da Silva']);
         $this->makeUser(['nome' => 'Joao Souza']);
@@ -100,29 +100,29 @@ class UserRepositoryTest extends TestCase
         $this->assertSame($maria->id, $result->getCollection()->first()->id);
     }
 
-    public function test_filtra_por_status_ativo(): void
+    public function test_filters_by_active_status(): void
     {
-        $ativo = $this->makeUser(['status' => true]);
+        $active = $this->makeUser(['status' => true]);
         $this->makeUser(['status' => false]);
 
         $result = $this->repository->paginateWithFilters(['status' => 'ativo']);
 
         $this->assertSame(1, $result->total());
-        $this->assertSame($ativo->id, $result->getCollection()->first()->id);
+        $this->assertSame($active->id, $result->getCollection()->first()->id);
     }
 
-    public function test_filtra_por_status_inativo(): void
+    public function test_filters_by_inactive_status(): void
     {
         $this->makeUser(['status' => true]);
-        $inativo = $this->makeUser(['status' => false]);
+        $inactive = $this->makeUser(['status' => false]);
 
         $result = $this->repository->paginateWithFilters(['status' => 'inativo']);
 
         $this->assertSame(1, $result->total());
-        $this->assertSame($inativo->id, $result->getCollection()->first()->id);
+        $this->assertSame($inactive->id, $result->getCollection()->first()->id);
     }
 
-    public function test_status_desconhecido_nao_filtra(): void
+    public function test_unknown_status_does_not_filter(): void
     {
         $this->makeUser(['status' => true]);
         $this->makeUser(['status' => false]);
@@ -132,7 +132,7 @@ class UserRepositoryTest extends TestCase
         $this->assertSame(2, $result->total());
     }
 
-    public function test_ordena_por_nome_asc(): void
+    public function test_orders_by_name_asc(): void
     {
         $bruno = $this->makeUser(['nome' => 'Bruno', 'created' => '2026-03-01 00:00:00']);
         $ana   = $this->makeUser(['nome' => 'Ana', 'created' => '2026-01-01 00:00:00']);
@@ -145,7 +145,7 @@ class UserRepositoryTest extends TestCase
         );
     }
 
-    public function test_ordena_por_nome_desc_quando_order_ausente(): void
+    public function test_orders_by_name_desc_when_order_is_absent(): void
     {
         $ana   = $this->makeUser(['nome' => 'Ana', 'created' => '2026-03-01 00:00:00']);
         $bruno = $this->makeUser(['nome' => 'Bruno', 'created' => '2026-01-01 00:00:00']);
@@ -158,9 +158,9 @@ class UserRepositoryTest extends TestCase
         );
     }
 
-    public function test_paginacao_respeita_per_page_e_pagina_atual(): void
+    public function test_pagination_respects_per_page_and_current_page(): void
     {
-        $usuarios = collect(range(1, 5))
+        $users = collect(range(1, 5))
             ->map(fn (int $i) => $this->makeUser(['created' => sprintf('2026-01-%02d 00:00:00', $i)]));
 
         request()->merge(['page' => 2]);
@@ -171,19 +171,18 @@ class UserRepositoryTest extends TestCase
         $this->assertSame(2, $result->perPage());
         $this->assertSame(2, $result->currentPage());
         $this->assertSame(
-            [$usuarios[2]->id, $usuarios[1]->id],
+            [$users[2]->id, $users[1]->id],
             $result->getCollection()->pluck('id')->all()
         );
     }
 
-    public function test_segunda_chamada_com_mesmos_filtros_usa_cache(): void
+    public function test_second_call_with_same_filters_uses_cache(): void
     {
         $this->makeUser();
 
-        $primeira = $this->repository->paginateWithFilters(['name' => 'Usuario']);
-        $this->assertSame(1, $primeira->total());
+        $first = $this->repository->paginateWithFilters(['name' => 'Usuario']);
+        $this->assertSame(1, $first->total());
 
-        // Insert direto via query builder não dispara eventos nem invalida o cache
         DB::table('usuarios')->insert([
             'nome'    => 'Usuario Fantasma',
             'login'   => 'fantasma',
@@ -191,26 +190,26 @@ class UserRepositoryTest extends TestCase
             'created' => '2026-05-01 00:00:00',
         ]);
 
-        $segunda = $this->repository->paginateWithFilters(['name' => 'Usuario']);
+        $second = $this->repository->paginateWithFilters(['name' => 'Usuario']);
 
-        $this->assertSame(1, $segunda->total());
+        $this->assertSame(1, $second->total());
     }
 
-    public function test_criar_usuario_invalida_o_cache_via_versao(): void
+    public function test_creating_user_invalidates_cache_via_version(): void
     {
         $this->makeUser();
 
         $this->assertSame(1, $this->repository->paginateWithFilters()->total());
 
-        $versaoAntes = cache()->get('users_cache_version');
+        $versionBefore = cache()->get('users_cache_version');
         $this->makeUser();
-        $versaoDepois = cache()->get('users_cache_version');
+        $versionAfter = cache()->get('users_cache_version');
 
-        $this->assertGreaterThan($versaoAntes, $versaoDepois);
+        $this->assertGreaterThan($versionBefore, $versionAfter);
         $this->assertSame(2, $this->repository->paginateWithFilters()->total());
     }
 
-    public function test_create_user_preenche_todos_os_campos(): void
+    public function test_create_user_fills_all_fields(): void
     {
         Carbon::setTestNow('2026-06-15 12:00:00');
 
@@ -228,7 +227,7 @@ class UserRepositoryTest extends TestCase
         $this->assertSame('2026-06-15 12:00:00', $fresh->created);
     }
 
-    public function test_create_user_com_senha_gera_hash_md5_com_salt(): void
+    public function test_create_user_with_password_generates_md5_hash_with_salt(): void
     {
         $user = $this->repository->createUser($this->makeDto(['password' => 'secret123']));
 
@@ -238,14 +237,14 @@ class UserRepositoryTest extends TestCase
         );
     }
 
-    public function test_create_user_sem_senha_deixa_senha_nula(): void
+    public function test_create_user_without_password_leaves_password_null(): void
     {
         $user = $this->repository->createUser($this->makeDto());
 
         $this->assertNull($user->fresh()->senha);
     }
 
-    public function test_update_user_atualiza_campos_sem_alterar_created(): void
+    public function test_update_user_updates_fields_without_changing_created(): void
     {
         $user = $this->makeUser(['created' => '2026-01-01 00:00:00']);
 
@@ -263,7 +262,7 @@ class UserRepositoryTest extends TestCase
         $this->assertSame('2026-01-01 00:00:00', $fresh->created);
     }
 
-    public function test_update_user_sem_senha_nao_altera_senha(): void
+    public function test_update_user_without_password_does_not_change_password(): void
     {
         $user        = $this->makeUser();
         $user->senha = 'hash-original';
@@ -274,7 +273,7 @@ class UserRepositoryTest extends TestCase
         $this->assertSame('hash-original', $user->fresh()->senha);
     }
 
-    public function test_update_user_com_senha_gera_novo_hash_com_nome_novo(): void
+    public function test_update_user_with_password_generates_new_hash_with_new_name(): void
     {
         $user = $this->makeUser();
 

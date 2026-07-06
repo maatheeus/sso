@@ -12,23 +12,23 @@ use Illuminate\Support\Collection;
 
 final class PermissionGroupControllerTest extends FeatureTestCase
 {
-    public function test_visitante_e_redirecionado_para_login(): void
+    public function test_guest_is_redirected_to_login(): void
     {
         $this->get(route('permissions.index'))->assertRedirect(route('login'));
     }
 
-    public function test_usuario_sem_permissao_recebe_403(): void
+    public function test_user_without_permission_receives_403(): void
     {
         $this->actingAsUserWithoutPermissions();
 
         $this->get(route('permissions.index'))->assertForbidden();
     }
 
-    public function test_index_lista_apenas_grupos_ativos(): void
+    public function test_index_lists_only_active_groups(): void
     {
         $this->actingAsUserWithPermissions(['permissions.manage']);
-        $active   = $this->createGroup(['nome' => 'Grupo Ativo', 'status' => 1]);
-        $inactive = $this->createGroup(['nome' => 'Grupo Inativo', 'status' => 0]);
+        $active   = $this->createGroup(['nome' => 'Active Group', 'status' => 1]);
+        $inactive = $this->createGroup(['nome' => 'Inactive Group', 'status' => 0]);
 
         $this->get(route('permissions.index'))
             ->assertOk()
@@ -39,13 +39,13 @@ final class PermissionGroupControllerTest extends FeatureTestCase
             });
     }
 
-    public function test_edit_exibe_matriz_de_permissoes(): void
+    public function test_edit_displays_permission_matrix(): void
     {
         $this->actingAsUserWithPermissions(['permissions.manage']);
 
         [$view, $create] = $this->createAclStructure();
 
-        $target = $this->createGroup(['nome' => 'Grupo Alvo']);
+        $target = $this->createGroup(['nome' => 'Target Group']);
         $target->permissions()->attach($view->id);
 
         $this->get(route('permissions.edit', $target))
@@ -57,13 +57,13 @@ final class PermissionGroupControllerTest extends FeatureTestCase
             ->assertViewHas('assigned', fn (array $assigned) => in_array($view->id, $assigned, true) && !in_array($create->id, $assigned, true));
     }
 
-    public function test_update_sincroniza_permissoes_do_grupo(): void
+    public function test_update_syncs_group_permissions(): void
     {
         $this->actingAsUserWithPermissions(['permissions.manage']);
 
         [$view, $create] = $this->createAclStructure();
 
-        $target = $this->createGroup(['nome' => 'Grupo Alvo']);
+        $target = $this->createGroup(['nome' => 'Target Group']);
         $target->permissions()->attach($view->id);
 
         $response = $this->put(route('permissions.update', $target), [
@@ -80,13 +80,13 @@ final class PermissionGroupControllerTest extends FeatureTestCase
         ]);
     }
 
-    public function test_update_sem_permissoes_remove_todas(): void
+    public function test_update_without_permissions_removes_all(): void
     {
         $this->actingAsUserWithPermissions(['permissions.manage']);
 
         [$view, $create] = $this->createAclStructure();
 
-        $target = $this->createGroup(['nome' => 'Grupo Alvo']);
+        $target = $this->createGroup(['nome' => 'Target Group']);
         $target->permissions()->attach([$view->id, $create->id]);
 
         $this->put(route('permissions.update', $target), [])
@@ -95,10 +95,10 @@ final class PermissionGroupControllerTest extends FeatureTestCase
         $this->assertSame(0, $target->permissions()->count());
     }
 
-    public function test_update_rejeita_permissao_inexistente(): void
+    public function test_update_rejects_nonexistent_permission(): void
     {
         $this->actingAsUserWithPermissions(['permissions.manage']);
-        $target = $this->createGroup(['nome' => 'Grupo Alvo']);
+        $target = $this->createGroup(['nome' => 'Target Group']);
 
         $this->from(route('permissions.edit', $target))
             ->put(route('permissions.update', $target), ['permissions' => [999999]])
@@ -106,35 +106,29 @@ final class PermissionGroupControllerTest extends FeatureTestCase
             ->assertSessionHasErrors(['permissions.0']);
     }
 
-    public function test_update_e_negado_sem_permissao(): void
+    public function test_update_is_denied_without_permission(): void
     {
         $this->actingAsUserWithoutPermissions();
-        $target = $this->createGroup(['nome' => 'Grupo Alvo']);
+        $target = $this->createGroup(['nome' => 'Target Group']);
 
         $this->put(route('permissions.update', $target), ['permissions' => []])->assertForbidden();
     }
 
-    public function test_grupo_inexistente_retorna_404(): void
+    public function test_nonexistent_group_returns_404(): void
     {
         $this->actingAsUserWithPermissions(['permissions.manage']);
 
         $this->get(route('permissions.edit', 999999))->assertNotFound();
     }
 
-    /**
-     * Cria módulo/tela e permissões derivadas (slug gerado a partir da tela).
-     *
-     * @return array{0: Permission, 1: Permission}
-     */
     private function createAclStructure(): array
     {
-        $module = Module::create(['slug' => 'admin', 'nome' => 'Administração', 'ordem' => 1]);
-        $screen = Screen::create(['modulo_id' => $module->id, 'slug' => 'users', 'nome' => 'Usuários', 'ordem' => 1]);
+        $module = Module::create(['slug' => 'admin', 'nome' => 'Administration', 'ordem' => 1]);
+        $screen = Screen::create(['modulo_id' => $module->id, 'slug' => 'users', 'nome' => 'Users', 'ordem' => 1]);
 
-        $view   = Permission::create(['tela_id' => $screen->id, 'acao' => 'view', 'nome' => 'Visualizar Usuários']);
-        $create = Permission::create(['tela_id' => $screen->id, 'acao' => 'create', 'nome' => 'Criar Usuários']);
+        $view   = Permission::create(['tela_id' => $screen->id, 'acao' => 'view', 'nome' => 'View Users']);
+        $create = Permission::create(['tela_id' => $screen->id, 'acao' => 'create', 'nome' => 'Create Users']);
 
-        // Slug é derivado no evento creating: tela "users" + acao => users.view / users.create
         $this->assertSame('users.view', $view->slug);
         $this->assertSame('users.create', $create->slug);
 

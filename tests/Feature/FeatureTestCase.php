@@ -30,18 +30,13 @@ abstract class FeatureTestCase extends TestCase
     {
         return UserGroup::create(array_merge([
             'tipo'      => 1,
-            'nome'      => 'Grupo Teste ' . ++self::$sequence,
-            'descricao' => 'Grupo criado nos testes',
+            'nome'      => 'Test Group ' . ++self::$sequence,
+            'descricao' => 'Group created in tests',
             'created'   => now(),
             'status'    => 1,
         ], $overrides));
     }
 
-    /**
-     * Cria as permissões (acl_permissoes) e vincula ao grupo via pivô acl_grupo_permissao.
-     *
-     * @param list<string> $slugs
-     */
     protected function grantPermissions(UserGroup $group, array $slugs): void
     {
         foreach ($slugs as $slug) {
@@ -58,18 +53,15 @@ abstract class FeatureTestCase extends TestCase
         UserGroup::flushPermissionCache($group->id);
     }
 
-    /**
-     * Cria um usuário legado com senha md5(login . salt . senhaPlana).
-     */
-    protected function createUser(?UserGroup $group = null, array $overrides = [], string $plainPassword = 'senha-secreta'): User
+    protected function createUser(?UserGroup $group = null, array $overrides = [], string $plainPassword = 'test-password'): User
     {
         $sequence = ++self::$sequence;
 
         $user = new User();
         $user->fill(array_merge([
-            'nome'            => 'Usuário Teste ' . $sequence,
-            'login'           => 'usuario.teste' . $sequence,
-            'email'           => 'usuario' . $sequence . '@example.com',
+            'nome'            => 'Test User ' . $sequence,
+            'login'           => 'user.test' . $sequence,
+            'email'           => 'user' . $sequence . '@example.com',
             'celular'         => '(62) 99999-9999',
             'acessarSistemas' => 1,
             'status'          => 1,
@@ -83,11 +75,6 @@ abstract class FeatureTestCase extends TestCase
         return $user->refresh();
     }
 
-    /**
-     * Cria grupo + usuário com as permissões informadas e autentica.
-     *
-     * @param list<string> $slugs
-     */
     protected function actingAsUserWithPermissions(array $slugs): User
     {
         $group = $this->createGroup();

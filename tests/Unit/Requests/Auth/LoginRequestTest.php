@@ -12,12 +12,12 @@ use Tests\TestCase;
 
 class LoginRequestTest extends TestCase
 {
-    public function test_authorize_retorna_true(): void
+    public function test_authorize_returns_true(): void
     {
         $this->assertTrue((new LoginRequest())->authorize());
     }
 
-    public function test_dados_validos_passam(): void
+    public function test_valid_data_passes(): void
     {
         $validator = $this->makeValidator([
             'login'    => 'fulano',
@@ -27,30 +27,30 @@ class LoginRequestTest extends TestCase
         $this->assertFalse($validator->fails());
     }
 
-    public static function dadosInvalidos(): array
+    public static function invalidData(): array
     {
         return [
-            'login ausente'    => [['password' => 'secret123'], 'login'],
-            'login vazio'      => [['login' => '', 'password' => 'secret123'], 'login'],
-            'login nulo'       => [['login' => null, 'password' => 'secret123'], 'login'],
-            'login nao string' => [['login' => 123, 'password' => 'secret123'], 'login'],
+            'login missing'    => [['password' => 'secret123'], 'login'],
+            'login empty'      => [['login' => '', 'password' => 'secret123'], 'login'],
+            'login null'       => [['login' => null, 'password' => 'secret123'], 'login'],
+            'login not string' => [['login' => 123, 'password' => 'secret123'], 'login'],
             'login array'      => [['login' => ['a'], 'password' => 'secret123'], 'login'],
-            'password ausente' => [['login' => 'fulano'], 'password'],
-            'password vazio'   => [['login' => 'fulano', 'password' => ''], 'password'],
-            'password nulo'    => [['login' => 'fulano', 'password' => null], 'password'],
+            'password missing' => [['login' => 'fulano'], 'password'],
+            'password empty'   => [['login' => 'fulano', 'password' => ''], 'password'],
+            'password null'    => [['login' => 'fulano', 'password' => null], 'password'],
         ];
     }
 
-    #[DataProvider('dadosInvalidos')]
-    public function test_dados_invalidos_reprovam(array $dados, string $campo): void
+    #[DataProvider('invalidData')]
+    public function test_invalid_data_fails(array $data, string $field): void
     {
-        $validator = $this->makeValidator($dados);
+        $validator = $this->makeValidator($data);
 
         $this->assertTrue($validator->fails());
-        $this->assertArrayHasKey($campo, $validator->errors()->toArray());
+        $this->assertArrayHasKey($field, $validator->errors()->toArray());
     }
 
-    public function test_regras_contem_apenas_login_e_senha(): void
+    public function test_rules_contain_only_login_and_password(): void
     {
         $rules = (new LoginRequest())->rules();
 
@@ -59,10 +59,10 @@ class LoginRequestTest extends TestCase
         $this->assertSame(['required'], $rules['password']);
     }
 
-    private function makeValidator(array $dados): ValidatorInstance
+    private function makeValidator(array $data): ValidatorInstance
     {
         $request = new LoginRequest();
 
-        return Validator::make($dados, $request->rules(), $request->messages(), $request->attributes());
+        return Validator::make($data, $request->rules(), $request->messages(), $request->attributes());
     }
 }

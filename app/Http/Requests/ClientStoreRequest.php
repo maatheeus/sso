@@ -4,10 +4,13 @@ declare(strict_types = 1);
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\SanitizesInput;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ClientStoreRequest extends FormRequest
 {
+    use SanitizesInput;
+
     public function authorize(): bool
     {
         return auth()->check();
@@ -20,6 +23,7 @@ class ClientStoreRequest extends FormRequest
             'product_id'          => ['nullable', 'integer', 'exists:produtos,id'],
             'company_code'        => ['nullable', 'string', 'max:10'],
             'description'         => ['nullable', 'string', 'max:50'],
+            'cnpj'                => ['nullable', 'string', 'max:50'],
             'database_name'       => ['required', 'string', 'max:100'],
             'host'                => ['nullable', 'string', 'max:50'],
             'driver'              => ['nullable', 'in:mssql,mysqli,postgre,postgres'],
@@ -42,6 +46,7 @@ class ClientStoreRequest extends FormRequest
             'product_id'          => 'Produto',
             'company_code'        => 'Código da Empresa',
             'description'         => 'Descrição',
+            'cnpj'                => 'CNPJ',
             'database_name'       => 'Nome do Banco',
             'host'                => 'Host',
             'driver'              => 'Driver',

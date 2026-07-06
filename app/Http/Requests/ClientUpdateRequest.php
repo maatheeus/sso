@@ -17,6 +17,7 @@ class ClientUpdateRequest extends ClientStoreRequest
             'product_id'          => ['nullable', 'integer', 'exists:produtos,id'],
             'company_code'        => ['nullable', 'string', 'max:10'],
             'description'         => ['nullable', 'string', 'max:50'],
+            'cnpj'                => ['nullable', 'string', 'max:50'],
             'status'              => ['required', 'boolean'],
             'internal'            => ['required', 'boolean'],
             'client_url'          => ['nullable', 'string', 'max:255'],

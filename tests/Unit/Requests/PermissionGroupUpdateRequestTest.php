@@ -27,7 +27,7 @@ class PermissionGroupUpdateRequestTest extends TestCase
         $this->createDomainTables();
     }
 
-    public function test_authorize_nega_quando_nao_ha_usuario(): void
+    public function test_authorize_denies_when_there_is_no_user(): void
     {
         $request = new PermissionGroupUpdateRequest();
         $request->setUserResolver(fn () => null);
@@ -35,7 +35,7 @@ class PermissionGroupUpdateRequestTest extends TestCase
         $this->assertFalse($request->authorize());
     }
 
-    public function test_authorize_nega_usuario_sem_permissao(): void
+    public function test_authorize_denies_user_without_permission(): void
     {
         DB::table('grupo_usuarios')->insert(['id' => 1, 'nome' => 'Comum', 'status' => 1]);
         DB::table('usuarios')->insert(['id' => 5, 'grupo_id' => 1, 'login' => 'comum', 'status' => 1]);
@@ -46,7 +46,7 @@ class PermissionGroupUpdateRequestTest extends TestCase
         $this->assertFalse($request->authorize());
     }
 
-    public function test_authorize_nega_usuario_sem_grupo(): void
+    public function test_authorize_denies_user_without_group(): void
     {
         DB::table('usuarios')->insert(['id' => 6, 'grupo_id' => null, 'login' => 'orfao', 'status' => 1]);
 
@@ -56,7 +56,7 @@ class PermissionGroupUpdateRequestTest extends TestCase
         $this->assertFalse($request->authorize());
     }
 
-    public function test_authorize_permite_usuario_com_permissao(): void
+    public function test_authorize_allows_user_with_permission(): void
     {
         DB::table('grupo_usuarios')->insert(['id' => 1, 'nome' => 'Admin', 'status' => 1]);
         DB::table('acl_permissoes')->insert([
@@ -74,17 +74,17 @@ class PermissionGroupUpdateRequestTest extends TestCase
         $this->assertTrue($request->authorize());
     }
 
-    public function test_dados_vazios_passam(): void
+    public function test_empty_data_passes(): void
     {
         $this->assertFalse($this->makeValidator([])->fails());
     }
 
-    public function test_permissions_nulo_passa(): void
+    public function test_null_permissions_passes(): void
     {
         $this->assertFalse($this->makeValidator(['permissions' => null])->fails());
     }
 
-    public function test_permissions_com_ids_existentes_passa(): void
+    public function test_permissions_with_existing_ids_passes(): void
     {
         DB::table('acl_permissoes')->insert([
             ['id' => 1, 'slug' => 'users.view', 'nome' => 'Ver Usuários', 'acao' => 'view'],
@@ -94,26 +94,26 @@ class PermissionGroupUpdateRequestTest extends TestCase
         $this->assertFalse($this->makeValidator(['permissions' => [1, 2]])->fails());
     }
 
-    public static function valoresInvalidos(): array
+    public static function invalidValues(): array
     {
         return [
-            'permissions nao array' => [['permissions' => 'abc'], 'permissions'],
-            'permissions inteiro'   => [['permissions' => 1], 'permissions'],
-            'item nao inteiro'      => [['permissions' => ['abc']], 'permissions.0'],
-            'item inexistente'      => [['permissions' => [999]], 'permissions.0'],
+            'permissions not an array' => [['permissions' => 'abc'], 'permissions'],
+            'permissions integer'      => [['permissions' => 1], 'permissions'],
+            'item not an integer'      => [['permissions' => ['abc']], 'permissions.0'],
+            'nonexistent item'         => [['permissions' => [999]], 'permissions.0'],
         ];
     }
 
-    #[DataProvider('valoresInvalidos')]
-    public function test_valor_invalido_reprova(array $dados, string $campo): void
+    #[DataProvider('invalidValues')]
+    public function test_invalid_value_fails(array $data, string $field): void
     {
-        $validator = $this->makeValidator($dados);
+        $validator = $this->makeValidator($data);
 
         $this->assertTrue($validator->fails());
-        $this->assertArrayHasKey($campo, $validator->errors()->toArray());
+        $this->assertArrayHasKey($field, $validator->errors()->toArray());
     }
 
-    public function test_attributes_mapeia_permissions(): void
+    public function test_attributes_maps_permissions(): void
     {
         $this->assertSame(
             ['permissions' => 'Permissões'],
@@ -121,10 +121,10 @@ class PermissionGroupUpdateRequestTest extends TestCase
         );
     }
 
-    private function makeValidator(array $dados): ValidatorInstance
+    private function makeValidator(array $data): ValidatorInstance
     {
         $request = new PermissionGroupUpdateRequest();
 
-        return Validator::make($dados, $request->rules(), $request->messages(), $request->attributes());
+        return Validator::make($data, $request->rules(), $request->messages(), $request->attributes());
     }
 }

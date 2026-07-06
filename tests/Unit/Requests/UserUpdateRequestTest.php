@@ -26,25 +26,25 @@ class UserUpdateRequestTest extends TestCase
         DB::table('grupo_usuarios')->insert(['id' => 1, 'nome' => 'Grupo Teste', 'status' => 1]);
     }
 
-    public function test_authorize_retorna_true(): void
+    public function test_authorize_returns_true(): void
     {
         $this->assertTrue((new UserUpdateRequest())->authorize());
     }
 
-    public function test_dados_completos_validos_passam(): void
+    public function test_complete_valid_data_passes(): void
     {
-        $this->assertFalse($this->makeValidator(self::dadosValidos())->fails());
+        $this->assertFalse($this->makeValidator(self::validData())->fails());
     }
 
-    public function test_senha_e_opcional(): void
+    public function test_password_is_optional(): void
     {
-        $dados = self::dadosValidos();
-        unset($dados['password'], $dados['password_confirmation']);
+        $data = self::validData();
+        unset($data['password'], $data['password_confirmation']);
 
-        $this->assertFalse($this->makeValidator($dados)->fails());
+        $this->assertFalse($this->makeValidator($data)->fails());
     }
 
-    public static function camposObrigatorios(): array
+    public static function requiredFields(): array
     {
         return [
             'name'               => ['name'],
@@ -57,113 +57,113 @@ class UserUpdateRequestTest extends TestCase
         ];
     }
 
-    #[DataProvider('camposObrigatorios')]
-    public function test_campo_obrigatorio_ausente_reprova(string $campo): void
+    #[DataProvider('requiredFields')]
+    public function test_missing_required_field_fails(string $field): void
     {
-        $dados = self::dadosValidos();
-        unset($dados[$campo]);
+        $data = self::validData();
+        unset($data[$field]);
 
-        $validator = $this->makeValidator($dados);
+        $validator = $this->makeValidator($data);
 
         $this->assertTrue($validator->fails());
-        $this->assertArrayHasKey($campo, $validator->errors()->toArray());
+        $this->assertArrayHasKey($field, $validator->errors()->toArray());
     }
 
-    public static function valoresInvalidos(): array
+    public static function invalidValues(): array
     {
         return [
-            'name acima de 255'           => ['name', str_repeat('a', 256)],
-            'username acima de 255'       => ['username', str_repeat('a', 256)],
-            'email invalido'              => ['email', 'nao-e-email'],
-            'email acima de 255'          => ['email', str_repeat('a', 250) . '@example.com'],
-            'phone acima de 255'          => ['phone', str_repeat('9', 256)],
-            'can_access_systems invalido' => ['can_access_systems', '2'],
-            'status nao booleano'         => ['status', 'ativo'],
-            'password abaixo de 6'        => ['password', 'ab123'],
-            'group_id inexistente'        => ['group_id', 999],
+            'name above 255'             => ['name', str_repeat('a', 256)],
+            'username above 255'         => ['username', str_repeat('a', 256)],
+            'invalid email'              => ['email', 'nao-e-email'],
+            'email above 255'            => ['email', str_repeat('a', 250) . '@example.com'],
+            'phone above 255'            => ['phone', str_repeat('9', 256)],
+            'invalid can_access_systems' => ['can_access_systems', '2'],
+            'status not boolean'         => ['status', 'ativo'],
+            'password below 6'           => ['password', 'ab123'],
+            'nonexistent group_id'       => ['group_id', 999],
         ];
     }
 
-    #[DataProvider('valoresInvalidos')]
-    public function test_valor_invalido_reprova(string $campo, mixed $valor): void
+    #[DataProvider('invalidValues')]
+    public function test_invalid_value_fails(string $field, mixed $value): void
     {
-        $dados         = self::dadosValidos();
-        $dados[$campo] = $valor;
+        $data         = self::validData();
+        $data[$field] = $value;
 
-        if ($campo === 'password') {
-            $dados['password_confirmation'] = $valor;
+        if ($field === 'password') {
+            $data['password_confirmation'] = $value;
         }
 
-        $validator = $this->makeValidator($dados);
+        $validator = $this->makeValidator($data);
 
         $this->assertTrue($validator->fails());
-        $this->assertArrayHasKey($campo, $validator->errors()->toArray());
+        $this->assertArrayHasKey($field, $validator->errors()->toArray());
     }
 
-    public function test_senha_presente_sem_confirmacao_reprova(): void
+    public function test_password_present_without_confirmation_fails(): void
     {
-        $dados = self::dadosValidos();
-        unset($dados['password_confirmation']);
+        $data = self::validData();
+        unset($data['password_confirmation']);
 
-        $validator = $this->makeValidator($dados);
+        $validator = $this->makeValidator($data);
 
         $this->assertTrue($validator->fails());
         $this->assertArrayHasKey('password', $validator->errors()->toArray());
     }
 
-    public function test_sem_rota_email_de_usuario_existente_reprova(): void
+    public function test_without_route_email_of_existing_user_fails(): void
     {
-        $this->criaUsuario(50, 'existente@example.com');
+        $this->createUser(50, 'existing@example.com');
 
-        $dados          = self::dadosValidos();
-        $dados['email'] = 'existente@example.com';
+        $data          = self::validData();
+        $data['email'] = 'existing@example.com';
 
-        $validator = $this->makeValidator($dados);
+        $validator = $this->makeValidator($data);
 
         $this->assertTrue($validator->fails());
         $this->assertSame('Este e-mail já está em uso.', $validator->errors()->first('email'));
     }
 
-    public function test_com_rota_ignora_o_proprio_email_do_usuario_editado(): void
+    public function test_with_route_ignores_the_edited_users_own_email(): void
     {
-        $usuario = $this->criaUsuario(50, 'proprio@example.com');
+        $user = $this->createUser(50, 'own@example.com');
 
-        $dados          = self::dadosValidos();
-        $dados['email'] = 'proprio@example.com';
+        $data          = self::validData();
+        $data['email'] = 'own@example.com';
 
-        $request = $this->makeRequestComRota($usuario);
+        $request = $this->makeRequestWithRoute($user);
 
-        $validator = Validator::make($dados, $request->rules(), $request->messages(), $request->attributes());
+        $validator = Validator::make($data, $request->rules(), $request->messages(), $request->attributes());
 
         $this->assertFalse($validator->fails());
     }
 
-    public function test_com_rota_email_de_outro_usuario_reprova(): void
+    public function test_with_route_email_of_another_user_fails(): void
     {
-        $editado = $this->criaUsuario(50, 'proprio@example.com');
-        $this->criaUsuario(60, 'alheio@example.com');
+        $edited = $this->createUser(50, 'own@example.com');
+        $this->createUser(60, 'other@example.com');
 
-        $dados          = self::dadosValidos();
-        $dados['email'] = 'alheio@example.com';
+        $data          = self::validData();
+        $data['email'] = 'other@example.com';
 
-        $request = $this->makeRequestComRota($editado);
+        $request = $this->makeRequestWithRoute($edited);
 
-        $validator = Validator::make($dados, $request->rules(), $request->messages(), $request->attributes());
+        $validator = Validator::make($data, $request->rules(), $request->messages(), $request->attributes());
 
         $this->assertTrue($validator->fails());
         $this->assertSame('Este e-mail já está em uso.', $validator->errors()->first('email'));
     }
 
-    public function test_regra_de_email_inclui_o_id_do_usuario_da_rota(): void
+    public function test_email_rule_includes_the_route_users_id(): void
     {
-        $usuario = $this->criaUsuario(50, 'proprio@example.com');
+        $user = $this->createUser(50, 'own@example.com');
 
-        $rules = $this->makeRequestComRota($usuario)->rules();
+        $rules = $this->makeRequestWithRoute($user)->rules();
 
         $this->assertContains('unique:usuarios,email,50', $rules['email']);
     }
 
-    public function test_mensagens_de_erro_usam_atributos_customizados(): void
+    public function test_error_messages_use_custom_attributes(): void
     {
         $validator = $this->makeValidator([]);
 
@@ -171,7 +171,7 @@ class UserUpdateRequestTest extends TestCase
         $this->assertStringContainsString('Celular', $validator->errors()->first('phone'));
     }
 
-    public function test_attributes_mapeia_todos_os_campos(): void
+    public function test_attributes_maps_all_fields(): void
     {
         $this->assertSame([
             'name'               => 'Nome',
@@ -185,7 +185,7 @@ class UserUpdateRequestTest extends TestCase
         ], (new UserUpdateRequest())->attributes());
     }
 
-    public function test_messages_define_mensagem_de_email_unico(): void
+    public function test_messages_defines_unique_email_message(): void
     {
         $this->assertSame(
             ['email.unique' => 'Este e-mail já está em uso.'],
@@ -193,12 +193,12 @@ class UserUpdateRequestTest extends TestCase
         );
     }
 
-    private static function dadosValidos(): array
+    private static function validData(): array
     {
         return [
-            'name'                  => 'Fulano de Tal',
-            'username'              => 'fulano',
-            'email'                 => 'fulano@example.com',
+            'name'                  => 'John Doe',
+            'username'              => 'johndoe',
+            'email'                 => 'johndoe@example.com',
             'phone'                 => '(11) 99999-9999',
             'can_access_systems'    => '1',
             'status'                => '1',
@@ -208,7 +208,7 @@ class UserUpdateRequestTest extends TestCase
         ];
     }
 
-    private function criaUsuario(int $id, string $email): User
+    private function createUser(int $id, string $email): User
     {
         DB::table('usuarios')->insert([
             'id'       => $id,
@@ -221,23 +221,23 @@ class UserUpdateRequestTest extends TestCase
         return User::find($id);
     }
 
-    private function makeRequestComRota(User $usuario): UserUpdateRequest
+    private function makeRequestWithRoute(User $user): UserUpdateRequest
     {
-        $request = UserUpdateRequest::create('/users/' . $usuario->id, 'PUT');
+        $request = UserUpdateRequest::create('/users/' . $user->id, 'PUT');
 
         $route = new Route('PUT', '/users/{user}', []);
         $route->bind($request);
-        $route->setParameter('user', $usuario);
+        $route->setParameter('user', $user);
 
         $request->setRouteResolver(fn () => $route);
 
         return $request;
     }
 
-    private function makeValidator(array $dados): ValidatorInstance
+    private function makeValidator(array $data): ValidatorInstance
     {
         $request = new UserUpdateRequest();
 
-        return Validator::make($dados, $request->rules(), $request->messages(), $request->attributes());
+        return Validator::make($data, $request->rules(), $request->messages(), $request->attributes());
     }
 }

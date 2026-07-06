@@ -13,22 +13,22 @@ final class ClientControllerTest extends FeatureTestCase
 {
     private const PERMISSIONS = ['clients.view', 'clients.create', 'clients.update', 'clients.delete'];
 
-    public function test_visitante_e_redirecionado_para_login(): void
+    public function test_guest_is_redirected_to_login(): void
     {
         $this->get(route('clients.index'))->assertRedirect(route('login'));
     }
 
-    public function test_usuario_sem_permissao_recebe_403_no_index(): void
+    public function test_user_without_permission_receives_403_on_index(): void
     {
         $this->actingAsUserWithoutPermissions();
 
         $this->get(route('clients.index'))->assertForbidden();
     }
 
-    public function test_index_lista_clientes(): void
+    public function test_index_lists_clients(): void
     {
         $this->actingAsUserWithPermissions(self::PERMISSIONS);
-        $client = $this->createClient(['descricao' => 'Cliente Alpha']);
+        $client = $this->createClient(['descricao' => 'Client Alpha']);
 
         $this->get(route('clients.index'))
             ->assertOk()
@@ -37,7 +37,7 @@ final class ClientControllerTest extends FeatureTestCase
             ->assertViewHas('total', 1);
     }
 
-    public function test_index_filtra_por_nome_e_status(): void
+    public function test_index_filters_by_name_and_status(): void
     {
         $this->actingAsUserWithPermissions(self::PERMISSIONS);
         $this->createClient(['descricao' => 'Alpha Ativo', 'nome_banco' => 'db_alpha', 'status' => 1]);
@@ -53,7 +53,7 @@ final class ClientControllerTest extends FeatureTestCase
             ->assertViewHas('status', 'inativo');
     }
 
-    public function test_index_filtra_por_nome_do_banco(): void
+    public function test_index_filters_by_database_name(): void
     {
         $this->actingAsUserWithPermissions(self::PERMISSIONS);
         $this->createClient(['descricao' => 'Qualquer', 'nome_banco' => 'db_procurado']);
@@ -64,7 +64,7 @@ final class ClientControllerTest extends FeatureTestCase
             ->assertViewHas('clients', fn (LengthAwarePaginator $clients) => $clients->count() === 1);
     }
 
-    public function test_index_rejeita_filtros_invalidos(): void
+    public function test_index_rejects_invalid_filters(): void
     {
         $this->actingAsUserWithPermissions(self::PERMISSIONS);
 
@@ -74,11 +74,11 @@ final class ClientControllerTest extends FeatureTestCase
             ->assertSessionHasErrors(['status', 'orderBy', 'order']);
     }
 
-    public function test_create_exibe_formulario_com_empresas_e_produtos(): void
+    public function test_create_displays_form_with_companies_and_products(): void
     {
         $this->actingAsUserWithPermissions(self::PERMISSIONS);
-        CompanyClient::query()->forceCreate(['nome_fantasia' => 'Empresa X', 'status' => 1]);
-        Product::query()->forceCreate(['nome' => 'Produto X', 'status' => 1]);
+        CompanyClient::query()->forceCreate(['nome_fantasia' => 'Company X', 'status' => 1]);
+        Product::query()->forceCreate(['nome' => 'Product X', 'status' => 1]);
 
         $this->get(route('clients.create'))
             ->assertOk()
@@ -87,46 +87,60 @@ final class ClientControllerTest extends FeatureTestCase
             ->assertViewHas('products', fn ($products) => $products->count() === 1);
     }
 
-    public function test_create_e_negado_sem_permissao_de_criacao(): void
+    public function test_create_does_not_display_inactive_companies_and_products(): void
+    {
+        $this->actingAsUserWithPermissions(self::PERMISSIONS);
+        CompanyClient::query()->forceCreate(['nome_fantasia' => 'Active Company', 'status' => 1]);
+        CompanyClient::query()->forceCreate(['nome_fantasia' => 'Inactive Company', 'status' => 0]);
+        Product::query()->forceCreate(['nome' => 'Active Product', 'status' => 1]);
+        Product::query()->forceCreate(['nome' => 'Inactive Product', 'status' => 0]);
+
+        $this->get(route('clients.create'))
+            ->assertOk()
+            ->assertViewHas('companies', fn ($companies) => $companies->pluck('nome_fantasia')->all() === ['Active Company'])
+            ->assertViewHas('products', fn ($products) => $products->pluck('nome')->all() === ['Active Product']);
+    }
+
+    public function test_create_is_denied_without_create_permission(): void
     {
         $this->actingAsUserWithPermissions(['clients.view']);
 
         $this->get(route('clients.create'))->assertForbidden();
     }
 
-    public function test_store_cria_cliente(): void
+    public function test_store_creates_client(): void
     {
         $this->actingAsUserWithPermissions(self::PERMISSIONS);
-        $company = CompanyClient::query()->forceCreate(['nome_fantasia' => 'Empresa X', 'status' => 1]);
-        $product = Product::query()->forceCreate(['nome' => 'Produto X', 'status' => 1]);
+        $company = CompanyClient::query()->forceCreate(['nome_fantasia' => 'Company X', 'status' => 1]);
+        $product = Product::query()->forceCreate(['nome' => 'Product X', 'status' => 1]);
 
         $response = $this->post(route('clients.store'), [
             'company_client_id'   => $company->id,
             'product_id'          => $product->id,
             'company_code'        => 'EMP01',
-            'description'         => 'Cliente Novo',
-            'database_name'       => 'db_cliente_novo',
+            'description'         => 'New Client',
+            'database_name'       => 'db_new_client',
             'host'                => 'localhost',
             'driver'              => 'mysqli',
             'username'            => 'root',
-            'password'            => 'segredo',
+            'password'            => 'secret',
             'master_user'         => 'master',
             'status'              => '1',
             'internal'            => '0',
-            'client_url'          => 'https://cliente.example.com',
+            'client_url'          => 'https://client.example.com',
             'activation_deadline' => '2026-08-01',
             'block_date'          => '2026-09-01',
-            'activation_note'     => 'Ativar após contrato',
+            'activation_note'     => 'Activate after contract',
         ]);
 
         $response->assertRedirect(route('clients.index'));
         $response->assertSessionHas('success');
 
         $this->assertDatabaseHas('banco', [
-            'descricao'            => 'Cliente Novo',
-            'nome_banco'           => 'db_cliente_novo',
+            'descricao'            => 'New Client',
+            'nome_banco'           => 'db_new_client',
             'usuario'              => 'root',
-            'senha'                => 'segredo',
+            'senha'                => 'secret',
             'driver_db'            => 'mysqli',
             'empresas_clientes_id' => $company->id,
             'produtos_id'          => $product->id,
@@ -135,7 +149,7 @@ final class ClientControllerTest extends FeatureTestCase
         ]);
     }
 
-    public function test_store_rejeita_payload_invalido(): void
+    public function test_store_rejects_invalid_payload(): void
     {
         $this->actingAsUserWithPermissions(self::PERMISSIONS);
 
@@ -147,7 +161,7 @@ final class ClientControllerTest extends FeatureTestCase
         $this->assertDatabaseCount('banco', 0);
     }
 
-    public function test_store_rejeita_driver_e_relacionamentos_invalidos(): void
+    public function test_store_rejects_invalid_driver_and_relationships(): void
     {
         $this->actingAsUserWithPermissions(self::PERMISSIONS);
 
@@ -158,7 +172,7 @@ final class ClientControllerTest extends FeatureTestCase
                 'database_name'     => 'db_x',
                 'driver'            => 'oracle',
                 'username'          => 'root',
-                'password'          => 'segredo',
+                'password'          => 'secret',
                 'status'            => '1',
                 'internal'          => '0',
             ])
@@ -166,7 +180,7 @@ final class ClientControllerTest extends FeatureTestCase
             ->assertSessionHasErrors(['company_client_id', 'product_id', 'driver']);
     }
 
-    public function test_show_exibe_cliente(): void
+    public function test_show_displays_client(): void
     {
         $this->actingAsUserWithPermissions(self::PERMISSIONS);
         $client = $this->createClient();
@@ -177,7 +191,7 @@ final class ClientControllerTest extends FeatureTestCase
             ->assertViewHas('client', fn (Client $viewClient) => $viewClient->id === $client->id);
     }
 
-    public function test_edit_exibe_formulario(): void
+    public function test_edit_displays_form(): void
     {
         $this->actingAsUserWithPermissions(self::PERMISSIONS);
         $client = $this->createClient();
@@ -190,13 +204,13 @@ final class ClientControllerTest extends FeatureTestCase
             ->assertViewHas('products');
     }
 
-    public function test_update_altera_dados_sem_tocar_na_conexao(): void
+    public function test_update_changes_data_without_touching_connection(): void
     {
         $this->actingAsUserWithPermissions(self::PERMISSIONS);
         $client = $this->createClient(['nome_banco' => 'db_original', 'usuario' => 'user_original', 'senha' => 'senha_original']);
 
         $response = $this->put(route('clients.update', $client), [
-            'description' => 'Descrição Atualizada',
+            'description' => 'Updated Description',
             'status'      => '0',
             'internal'    => '1',
         ]);
@@ -205,29 +219,28 @@ final class ClientControllerTest extends FeatureTestCase
         $response->assertSessionHas('success');
 
         $client->refresh();
-        $this->assertSame('Descrição Atualizada', $client->descricao);
+        $this->assertSame('Updated Description', $client->descricao);
         $this->assertSame(0, (int) $client->status);
         $this->assertSame(1, (int) $client->interno);
-        // Dados de conexão permanecem intocados na edição
         $this->assertSame('db_original', $client->nome_banco);
         $this->assertSame('user_original', $client->usuario);
         $this->assertSame('senha_original', $client->senha);
     }
 
-    public function test_update_rejeita_payload_invalido(): void
+    public function test_update_rejects_invalid_payload(): void
     {
         $this->actingAsUserWithPermissions(self::PERMISSIONS);
         $client = $this->createClient();
 
         $this->from(route('clients.edit', $client))
             ->put(route('clients.update', $client), [
-                'activation_deadline' => 'nao-e-data',
+                'activation_deadline' => 'not-a-date',
             ])
             ->assertRedirect(route('clients.edit', $client))
             ->assertSessionHasErrors(['status', 'internal', 'activation_deadline']);
     }
 
-    public function test_destroy_remove_cliente(): void
+    public function test_destroy_removes_client(): void
     {
         $this->actingAsUserWithPermissions(self::PERMISSIONS);
         $client = $this->createClient();
@@ -239,7 +252,7 @@ final class ClientControllerTest extends FeatureTestCase
         $this->assertDatabaseMissing('banco', ['id' => $client->id]);
     }
 
-    public function test_destroy_e_negado_sem_permissao_de_exclusao(): void
+    public function test_destroy_is_denied_without_delete_permission(): void
     {
         $this->actingAsUserWithPermissions(['clients.view']);
         $client = $this->createClient();
@@ -247,6 +260,73 @@ final class ClientControllerTest extends FeatureTestCase
         $this->delete(route('clients.destroy', $client))->assertForbidden();
 
         $this->assertDatabaseHas('banco', ['id' => $client->id]);
+    }
+
+    public function test_index_lists_client_cnpj(): void
+    {
+        $this->actingAsUserWithPermissions(self::PERMISSIONS);
+        $this->createClient(['cnpj' => '11.111.111/0001-11']);
+
+        $this->get(route('clients.index'))
+            ->assertOk()
+            ->assertSee('11.111.111/0001-11');
+    }
+
+    public function test_update_cnpj_changes_only_that_client_cnpj(): void
+    {
+        $this->actingAsUserWithPermissions(self::PERMISSIONS);
+        $company = CompanyClient::query()->forceCreate(['nome_fantasia' => 'Company X', 'status' => 1]);
+        $client  = $this->createClient(['empresas_clientes_id' => $company->id, 'cnpj' => '11.111.111/0001-11']);
+        $sibling = $this->createClient(['empresas_clientes_id' => $company->id, 'cnpj' => '11.111.111/0001-11']);
+
+        $response = $this->patch(route('clients.updateCnpj', $client), ['cnpj' => '22.222.222/0001-22']);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+        $this->assertSame('22.222.222/0001-22', $client->fresh()->cnpj);
+        $this->assertSame('11.111.111/0001-11', $sibling->fresh()->cnpj);
+    }
+
+    public function test_update_cnpj_is_denied_without_update_permission(): void
+    {
+        $this->actingAsUserWithPermissions(['clients.view']);
+        $client = $this->createClient(['cnpj' => '11.111.111/0001-11']);
+
+        $this->patch(route('clients.updateCnpj', $client), ['cnpj' => '22.222.222/0001-22'])->assertForbidden();
+
+        $this->assertSame('11.111.111/0001-11', $client->fresh()->cnpj);
+    }
+
+    public function test_toggle_status_deactivates_active_client(): void
+    {
+        $this->actingAsUserWithPermissions(self::PERMISSIONS);
+        $client = $this->createClient(['status' => 1]);
+
+        $response = $this->patch(route('clients.toggleStatus', $client));
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+        $this->assertSame(0, (int) $client->fresh()->status);
+    }
+
+    public function test_toggle_status_activates_inactive_client(): void
+    {
+        $this->actingAsUserWithPermissions(self::PERMISSIONS);
+        $client = $this->createClient(['status' => 0]);
+
+        $this->patch(route('clients.toggleStatus', $client));
+
+        $this->assertSame(1, (int) $client->fresh()->status);
+    }
+
+    public function test_toggle_status_is_denied_without_update_permission(): void
+    {
+        $this->actingAsUserWithPermissions(['clients.view']);
+        $client = $this->createClient(['status' => 1]);
+
+        $this->patch(route('clients.toggleStatus', $client))->assertForbidden();
+
+        $this->assertSame(1, (int) $client->fresh()->status);
     }
 
     private function createClient(array $overrides = []): Client

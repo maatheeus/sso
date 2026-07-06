@@ -24,6 +24,8 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('users', UserController::class)->middleware('can:users.view');
     Route::resource('clients', ClientController::class)->middleware('can:clients.view');
+    Route::patch('/clients/{client}/cnpj', [ClientController::class, 'updateCnpj'])->name('clients.updateCnpj')->middleware('can:clients.view');
+    Route::patch('/clients/{client}/status', [ClientController::class, 'toggleStatus'])->name('clients.toggleStatus')->middleware('can:clients.view');
     Route::resource('informatives', InformativeController::class)->middleware('can:informatives.view');
     Route::resource('informative-types', InformativeTypeController::class)->middleware('can:informative-types.view');
     Route::resource('faqs', FaqController::class)->middleware('can:faqs.view');

@@ -13,12 +13,12 @@ use Tests\TestCase;
 
 class ClientIndexRequestTest extends TestCase
 {
-    public function test_authorize_nega_visitante(): void
+    public function test_authorize_denies_guest(): void
     {
         $this->assertFalse((new ClientIndexRequest())->authorize());
     }
 
-    public function test_authorize_permite_usuario_autenticado(): void
+    public function test_authorize_allows_authenticated_user(): void
     {
         $user     = new User();
         $user->id = 1;
@@ -27,15 +27,15 @@ class ClientIndexRequestTest extends TestCase
         $this->assertTrue((new ClientIndexRequest())->authorize());
     }
 
-    public function test_dados_vazios_passam(): void
+    public function test_empty_data_passes(): void
     {
         $this->assertFalse($this->makeValidator([])->fails());
     }
 
-    public function test_dados_validos_passam(): void
+    public function test_valid_data_passes(): void
     {
         $validator = $this->makeValidator([
-            'name'    => 'Cliente Exemplo',
+            'name'    => 'Sample Client',
             'status'  => 'ativo',
             'orderBy' => 'nome',
             'order'   => 'asc',
@@ -44,27 +44,27 @@ class ClientIndexRequestTest extends TestCase
         $this->assertFalse($validator->fails());
     }
 
-    public static function dadosInvalidos(): array
+    public static function invalidData(): array
     {
         return [
-            'name acima de 255' => [['name' => str_repeat('a', 256)], 'name'],
-            'name nao string'   => [['name' => 123], 'name'],
-            'status invalido'   => [['status' => 'pendente'], 'status'],
-            'orderBy invalido'  => [['orderBy' => 'id'], 'orderBy'],
-            'order invalido'    => [['order' => 'aleatorio'], 'order'],
+            'name over 255'   => [['name' => str_repeat('a', 256)], 'name'],
+            'name not string' => [['name' => 123], 'name'],
+            'status invalid'  => [['status' => 'pendente'], 'status'],
+            'orderBy invalid' => [['orderBy' => 'id'], 'orderBy'],
+            'order invalid'   => [['order' => 'aleatorio'], 'order'],
         ];
     }
 
-    #[DataProvider('dadosInvalidos')]
-    public function test_dados_invalidos_reprovam(array $dados, string $campo): void
+    #[DataProvider('invalidData')]
+    public function test_invalid_data_fails(array $data, string $field): void
     {
-        $validator = $this->makeValidator($dados);
+        $validator = $this->makeValidator($data);
 
         $this->assertTrue($validator->fails());
-        $this->assertArrayHasKey($campo, $validator->errors()->toArray());
+        $this->assertArrayHasKey($field, $validator->errors()->toArray());
     }
 
-    public function test_filters_retorna_padroes_quando_sem_entrada(): void
+    public function test_filters_returns_defaults_when_no_input(): void
     {
         $request = ClientIndexRequest::create('/clients', 'GET');
 
@@ -76,7 +76,7 @@ class ClientIndexRequestTest extends TestCase
         ], $request->filters());
     }
 
-    public function test_filters_retorna_valores_informados(): void
+    public function test_filters_returns_provided_values(): void
     {
         $request = ClientIndexRequest::create('/clients', 'GET', [
             'name'    => 'Acme',
@@ -93,10 +93,19 @@ class ClientIndexRequestTest extends TestCase
         ], $request->filters());
     }
 
-    private function makeValidator(array $dados): ValidatorInstance
+    public function test_filters_sanitizes_html_tags_and_whitespace_from_name(): void
+    {
+        $request = ClientIndexRequest::create('/clients', 'GET', [
+            'name' => '  <script>alert(1)</script>Acme  ',
+        ]);
+
+        $this->assertSame('alert(1)Acme', $request->filters()['name']);
+    }
+
+    private function makeValidator(array $data): ValidatorInstance
     {
         $request = new ClientIndexRequest();
 
-        return Validator::make($dados, $request->rules(), $request->messages(), $request->attributes());
+        return Validator::make($data, $request->rules(), $request->messages(), $request->attributes());
     }
 }

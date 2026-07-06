@@ -55,56 +55,56 @@ class FaqRepositoryTest extends TestCase
         ], $overrides));
     }
 
-    public function test_pagina_sem_filtros_ordena_por_created_desc(): void
+    public function test_paginate_without_filters_orders_by_created_desc(): void
     {
-        $antiga  = $this->makeFaq(['created' => '2026-01-01 00:00:00']);
-        $recente = $this->makeFaq(['created' => '2026-03-01 00:00:00']);
+        $old    = $this->makeFaq(['created' => '2026-01-01 00:00:00']);
+        $recent = $this->makeFaq(['created' => '2026-03-01 00:00:00']);
 
         $result = $this->repository->paginateWithFilters();
 
         $this->assertSame(2, $result->total());
         $this->assertSame(10, $result->perPage());
         $this->assertSame(
-            [$recente->id, $antiga->id],
+            [$recent->id, $old->id],
             $result->getCollection()->pluck('id')->all()
         );
     }
 
-    public function test_filtra_por_pergunta_com_like(): void
+    public function test_filters_by_question_using_like(): void
     {
-        $alvo = $this->makeFaq(['pergunta' => 'Como emitir boleto?']);
+        $target = $this->makeFaq(['pergunta' => 'Como emitir boleto?']);
         $this->makeFaq(['pergunta' => 'Como alterar senha?']);
 
         $result = $this->repository->paginateWithFilters(['question' => 'boleto']);
 
         $this->assertSame(1, $result->total());
-        $this->assertSame($alvo->id, $result->getCollection()->first()->id);
+        $this->assertSame($target->id, $result->getCollection()->first()->id);
     }
 
-    public function test_filtra_por_tag_com_like(): void
+    public function test_filters_by_tag_using_like(): void
     {
-        $alvo = $this->makeFaq(['tag' => 'financeiro']);
+        $target = $this->makeFaq(['tag' => 'financeiro']);
         $this->makeFaq(['tag' => 'cadastro']);
 
         $result = $this->repository->paginateWithFilters(['tag' => 'financ']);
 
         $this->assertSame(1, $result->total());
-        $this->assertSame($alvo->id, $result->getCollection()->first()->id);
+        $this->assertSame($target->id, $result->getCollection()->first()->id);
     }
 
-    public function test_filtra_por_status_ativo_e_inativo(): void
+    public function test_filters_by_active_and_inactive_status(): void
     {
-        $ativa   = $this->makeFaq(['status' => 1]);
-        $inativa = $this->makeFaq(['status' => 0]);
+        $active   = $this->makeFaq(['status' => 1]);
+        $inactive = $this->makeFaq(['status' => 0]);
 
-        $ativos = $this->repository->paginateWithFilters(['status' => 'ativo']);
-        $this->assertSame([$ativa->id], $ativos->getCollection()->pluck('id')->all());
+        $activeResult = $this->repository->paginateWithFilters(['status' => 'ativo']);
+        $this->assertSame([$active->id], $activeResult->getCollection()->pluck('id')->all());
 
-        $inativos = $this->repository->paginateWithFilters(['status' => 'inativo']);
-        $this->assertSame([$inativa->id], $inativos->getCollection()->pluck('id')->all());
+        $inactiveResult = $this->repository->paginateWithFilters(['status' => 'inativo']);
+        $this->assertSame([$inactive->id], $inactiveResult->getCollection()->pluck('id')->all());
     }
 
-    public function test_ordena_por_pergunta_asc_e_desc(): void
+    public function test_orders_by_question_asc_and_desc(): void
     {
         $b = $this->makeFaq(['pergunta' => 'B pergunta', 'created' => '2026-01-01 00:00:00']);
         $a = $this->makeFaq(['pergunta' => 'A pergunta', 'created' => '2026-02-01 00:00:00']);
@@ -116,7 +116,7 @@ class FaqRepositoryTest extends TestCase
         $this->assertSame([$b->id, $a->id], $desc->getCollection()->pluck('id')->all());
     }
 
-    public function test_paginacao_respeita_per_page(): void
+    public function test_pagination_respects_per_page(): void
     {
         collect(range(1, 3))->each(fn () => $this->makeFaq());
 
@@ -127,7 +127,7 @@ class FaqRepositoryTest extends TestCase
         $this->assertCount(2, $result->getCollection());
     }
 
-    public function test_itens_carregam_relacao_de_usuario(): void
+    public function test_items_load_user_relation(): void
     {
         $user = User::create([
             'nome'    => 'Autor da FAQ',
@@ -145,7 +145,7 @@ class FaqRepositoryTest extends TestCase
         $this->assertSame('Autor da FAQ', $item->user->nome);
     }
 
-    public function test_segunda_chamada_com_mesmos_filtros_usa_cache(): void
+    public function test_second_call_with_same_filters_uses_cache(): void
     {
         $this->makeFaq();
 
@@ -160,21 +160,21 @@ class FaqRepositoryTest extends TestCase
         $this->assertSame(1, $this->repository->paginateWithFilters()->total());
     }
 
-    public function test_criar_faq_invalida_o_cache_via_versao(): void
+    public function test_creating_faq_invalidates_cache_via_version(): void
     {
         $this->makeFaq();
 
         $this->assertSame(1, $this->repository->paginateWithFilters()->total());
 
-        $versaoAntes = cache()->get('faqs_cache_version');
+        $versionBefore = cache()->get('faqs_cache_version');
         $this->makeFaq();
-        $versaoDepois = cache()->get('faqs_cache_version');
+        $versionAfter = cache()->get('faqs_cache_version');
 
-        $this->assertGreaterThan($versaoAntes, $versaoDepois);
+        $this->assertGreaterThan($versionBefore, $versionAfter);
         $this->assertSame(2, $this->repository->paginateWithFilters()->total());
     }
 
-    public function test_create_faq_preenche_campos_e_seta_created(): void
+    public function test_create_faq_fills_fields_and_sets_created(): void
     {
         Carbon::setTestNow('2026-06-15 12:00:00');
 
@@ -190,7 +190,7 @@ class FaqRepositoryTest extends TestCase
         $this->assertSame('2026-06-15 12:00:00', $fresh->created);
     }
 
-    public function test_create_faq_sem_user_id_usa_usuario_autenticado(): void
+    public function test_create_faq_without_user_id_uses_authenticated_user(): void
     {
         $user = User::create([
             'nome'    => 'Logado',
@@ -207,14 +207,14 @@ class FaqRepositoryTest extends TestCase
         $this->assertSame($user->id, (int) $faq->fresh()->usuario_id);
     }
 
-    public function test_create_faq_sem_user_id_e_sem_autenticacao_deixa_nulo(): void
+    public function test_create_faq_without_user_id_and_without_authentication_leaves_it_null(): void
     {
         $faq = $this->repository->createFaq($this->makeDto());
 
         $this->assertNull($faq->fresh()->usuario_id);
     }
 
-    public function test_update_faq_atualiza_campos_sem_alterar_created(): void
+    public function test_update_faq_updates_fields_without_changing_created(): void
     {
         $faq = $this->makeFaq(['created' => '2026-01-01 00:00:00', 'usuario_id' => 5]);
 

@@ -24,12 +24,12 @@ class CreateInformativeActionTest extends TestCase
         $this->action = app(CreateInformativeAction::class);
     }
 
-    public function test_handle_cria_informativo_com_todos_os_campos(): void
+    public function test_handle_creates_informative_with_all_fields(): void
     {
         $informative = $this->action->handle([
-            'level'               => 'alta',
-            'title'               => 'Manutenção programada',
-            'text'                => 'O sistema ficará indisponível.',
+            'level'               => 'high',
+            'title'               => 'Scheduled maintenance',
+            'text'                => 'The system will be unavailable.',
             'status'              => '1',
             'informative_type_id' => '2',
             'flex_table_id'       => '3',
@@ -45,9 +45,9 @@ class CreateInformativeActionTest extends TestCase
 
         $fresh = Informative::query()->findOrFail($informative->id);
 
-        $this->assertSame('alta', $fresh->nivel);
-        $this->assertSame('Manutenção programada', $fresh->titulo);
-        $this->assertSame('O sistema ficará indisponível.', $fresh->texto);
+        $this->assertSame('high', $fresh->nivel);
+        $this->assertSame('Scheduled maintenance', $fresh->titulo);
+        $this->assertSame('The system will be unavailable.', $fresh->texto);
         $this->assertSame(1, (int) $fresh->status);
         $this->assertSame(2, (int) $fresh->tipo_informativo_id);
         $this->assertSame(3, (int) $fresh->tabelas_flex_id);
@@ -59,11 +59,11 @@ class CreateInformativeActionTest extends TestCase
         $this->assertNotNull($fresh->created);
     }
 
-    public function test_handle_campos_opcionais_ausentes_ficam_nulos(): void
+    public function test_handle_missing_optional_fields_are_null(): void
     {
         $informative = $this->action->handle([
-            'level'               => 'baixa',
-            'title'               => 'Aviso simples',
+            'level'               => 'low',
+            'title'               => 'Simple notice',
             'status'              => '0',
             'informative_type_id' => '1',
             'flex_table_id'       => '1',

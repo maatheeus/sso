@@ -32,52 +32,52 @@ class InformativeTypePolicyTest extends TestCase
         return $user;
     }
 
-    public function test_view_any_permite_com_permissao(): void
+    public function test_view_any_allows_with_permission(): void
     {
         $this->assertTrue($this->policy->viewAny($this->userWithPermission('informative-types.view', true)));
     }
 
-    public function test_view_any_nega_sem_permissao(): void
+    public function test_view_any_denies_without_permission(): void
     {
         $this->assertFalse($this->policy->viewAny($this->userWithPermission('informative-types.view', false)));
     }
 
-    public function test_view_permite_com_permissao(): void
+    public function test_view_allows_with_permission(): void
     {
         $this->assertTrue($this->policy->view($this->userWithPermission('informative-types.view', true), new InformativeType()));
     }
 
-    public function test_view_nega_sem_permissao(): void
+    public function test_view_denies_without_permission(): void
     {
         $this->assertFalse($this->policy->view($this->userWithPermission('informative-types.view', false), new InformativeType()));
     }
 
-    public function test_create_permite_com_permissao(): void
+    public function test_create_allows_with_permission(): void
     {
         $this->assertTrue($this->policy->create($this->userWithPermission('informative-types.create', true)));
     }
 
-    public function test_create_nega_sem_permissao(): void
+    public function test_create_denies_without_permission(): void
     {
         $this->assertFalse($this->policy->create($this->userWithPermission('informative-types.create', false)));
     }
 
-    public function test_update_permite_com_permissao(): void
+    public function test_update_allows_with_permission(): void
     {
         $this->assertTrue($this->policy->update($this->userWithPermission('informative-types.update', true), new InformativeType()));
     }
 
-    public function test_update_nega_sem_permissao(): void
+    public function test_update_denies_without_permission(): void
     {
         $this->assertFalse($this->policy->update($this->userWithPermission('informative-types.update', false), new InformativeType()));
     }
 
-    public function test_delete_permite_com_permissao(): void
+    public function test_delete_allows_with_permission(): void
     {
         $this->assertTrue($this->policy->delete($this->userWithPermission('informative-types.delete', true), new InformativeType()));
     }
 
-    public function test_delete_nega_sem_permissao(): void
+    public function test_delete_denies_without_permission(): void
     {
         $this->assertFalse($this->policy->delete($this->userWithPermission('informative-types.delete', false), new InformativeType()));
     }

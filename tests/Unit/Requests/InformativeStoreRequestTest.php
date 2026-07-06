@@ -13,12 +13,12 @@ use Tests\TestCase;
 
 class InformativeStoreRequestTest extends TestCase
 {
-    public function test_authorize_nega_visitante(): void
+    public function test_authorize_denies_guest(): void
     {
         $this->assertFalse((new InformativeStoreRequest())->authorize());
     }
 
-    public function test_authorize_permite_usuario_autenticado(): void
+    public function test_authorize_allows_authenticated_user(): void
     {
         $user     = new User();
         $user->id = 1;
@@ -27,16 +27,16 @@ class InformativeStoreRequestTest extends TestCase
         $this->assertTrue((new InformativeStoreRequest())->authorize());
     }
 
-    public function test_dados_completos_validos_passam(): void
+    public function test_complete_valid_data_passes(): void
     {
-        $this->assertFalse($this->makeValidator(self::dadosValidos())->fails());
+        $this->assertFalse($this->makeValidator(self::validData())->fails());
     }
 
-    public function test_somente_obrigatorios_passam(): void
+    public function test_only_required_fields_pass(): void
     {
         $validator = $this->makeValidator([
             'level'               => 'M',
-            'title'               => 'Aviso',
+            'title'               => 'Notice',
             'status'              => '0',
             'informative_type_id' => 0,
             'flex_table_id'       => 0,
@@ -47,16 +47,16 @@ class InformativeStoreRequestTest extends TestCase
         $this->assertFalse($validator->fails());
     }
 
-    public function test_data_final_igual_a_inicial_passa(): void
+    public function test_end_date_equal_to_start_date_passes(): void
     {
-        $dados               = self::dadosValidos();
-        $dados['start_date'] = '2026-07-01';
-        $dados['end_date']   = '2026-07-01';
+        $data               = self::validData();
+        $data['start_date'] = '2026-07-01';
+        $data['end_date']   = '2026-07-01';
 
-        $this->assertFalse($this->makeValidator($dados)->fails());
+        $this->assertFalse($this->makeValidator($data)->fails());
     }
 
-    public static function camposObrigatorios(): array
+    public static function requiredFields(): array
     {
         return [
             'level'               => ['level'],
@@ -69,60 +69,60 @@ class InformativeStoreRequestTest extends TestCase
         ];
     }
 
-    #[DataProvider('camposObrigatorios')]
-    public function test_campo_obrigatorio_ausente_reprova(string $campo): void
+    #[DataProvider('requiredFields')]
+    public function test_missing_required_field_fails(string $field): void
     {
-        $dados = self::dadosValidos();
-        unset($dados[$campo]);
+        $data = self::validData();
+        unset($data[$field]);
 
-        $validator = $this->makeValidator($dados);
+        $validator = $this->makeValidator($data);
 
         $this->assertTrue($validator->fails());
-        $this->assertArrayHasKey($campo, $validator->errors()->toArray());
+        $this->assertArrayHasKey($field, $validator->errors()->toArray());
     }
 
-    public static function valoresInvalidos(): array
+    public static function invalidValues(): array
     {
         return [
-            'level fora da lista'             => ['level', 'X'],
-            'title acima de 255'              => ['title', str_repeat('a', 256)],
-            'title nao string'                => ['title', 123],
-            'text nao string'                 => ['text', ['x']],
-            'status nao booleano'             => ['status', 'ativo'],
-            'informative_type_id nao inteiro' => ['informative_type_id', 'abc'],
-            'informative_type_id negativo'    => ['informative_type_id', -1],
-            'flex_table_id nao inteiro'       => ['flex_table_id', 'abc'],
-            'flex_table_id negativo'          => ['flex_table_id', -1],
-            'product_id nao inteiro'          => ['product_id', 'abc'],
-            'product_id negativo'             => ['product_id', -1],
-            'client_company_id nao inteiro'   => ['client_company_id', 'abc'],
-            'client_company_id negativo'      => ['client_company_id', -1],
-            'start_date invalida'             => ['start_date', 'nao-e-data'],
-            'end_date invalida'               => ['end_date', 'nao-e-data'],
-            'periodicity_days nao inteiro'    => ['periodicity_days', 'abc'],
-            'periodicity_days negativo'       => ['periodicity_days', -1],
+            'level not in list'                  => ['level', 'X'],
+            'title above 255'                    => ['title', str_repeat('a', 256)],
+            'title not a string'                 => ['title', 123],
+            'text not a string'                  => ['text', ['x']],
+            'status not boolean'                 => ['status', 'ativo'],
+            'informative_type_id not an integer' => ['informative_type_id', 'abc'],
+            'informative_type_id negative'       => ['informative_type_id', -1],
+            'flex_table_id not an integer'       => ['flex_table_id', 'abc'],
+            'flex_table_id negative'             => ['flex_table_id', -1],
+            'product_id not an integer'          => ['product_id', 'abc'],
+            'product_id negative'                => ['product_id', -1],
+            'client_company_id not an integer'   => ['client_company_id', 'abc'],
+            'client_company_id negative'         => ['client_company_id', -1],
+            'start_date invalid'                 => ['start_date', 'nao-e-data'],
+            'end_date invalid'                   => ['end_date', 'nao-e-data'],
+            'periodicity_days not an integer'    => ['periodicity_days', 'abc'],
+            'periodicity_days negative'          => ['periodicity_days', -1],
         ];
     }
 
-    #[DataProvider('valoresInvalidos')]
-    public function test_valor_invalido_reprova(string $campo, mixed $valor): void
+    #[DataProvider('invalidValues')]
+    public function test_invalid_value_fails(string $field, mixed $value): void
     {
-        $dados         = self::dadosValidos();
-        $dados[$campo] = $valor;
+        $data         = self::validData();
+        $data[$field] = $value;
 
-        $validator = $this->makeValidator($dados);
+        $validator = $this->makeValidator($data);
 
         $this->assertTrue($validator->fails());
-        $this->assertArrayHasKey($campo, $validator->errors()->toArray());
+        $this->assertArrayHasKey($field, $validator->errors()->toArray());
     }
 
-    public function test_data_final_anterior_a_inicial_reprova_com_mensagem_customizada(): void
+    public function test_end_date_before_start_date_fails_with_custom_message(): void
     {
-        $dados               = self::dadosValidos();
-        $dados['start_date'] = '2026-07-10';
-        $dados['end_date']   = '2026-07-01';
+        $data               = self::validData();
+        $data['start_date'] = '2026-07-10';
+        $data['end_date']   = '2026-07-01';
 
-        $validator = $this->makeValidator($dados);
+        $validator = $this->makeValidator($data);
 
         $this->assertTrue($validator->fails());
         $this->assertSame(
@@ -131,12 +131,12 @@ class InformativeStoreRequestTest extends TestCase
         );
     }
 
-    public function test_nivel_invalido_reprova_com_mensagem_customizada(): void
+    public function test_invalid_level_fails_with_custom_message(): void
     {
-        $dados          = self::dadosValidos();
-        $dados['level'] = 'Z';
+        $data          = self::validData();
+        $data['level'] = 'Z';
 
-        $validator = $this->makeValidator($dados);
+        $validator = $this->makeValidator($data);
 
         $this->assertSame(
             'O campo Nível deve ser Principal, Menu ou Login.',
@@ -144,7 +144,7 @@ class InformativeStoreRequestTest extends TestCase
         );
     }
 
-    public function test_mensagens_de_erro_usam_atributos_customizados(): void
+    public function test_error_messages_use_custom_attributes(): void
     {
         $validator = $this->makeValidator([]);
 
@@ -152,7 +152,7 @@ class InformativeStoreRequestTest extends TestCase
         $this->assertStringContainsString('Tipo do Informativo', $validator->errors()->first('informative_type_id'));
     }
 
-    public function test_attributes_mapeia_todos_os_campos(): void
+    public function test_attributes_maps_all_fields(): void
     {
         $this->assertSame([
             'level'               => 'Nível',
@@ -169,7 +169,7 @@ class InformativeStoreRequestTest extends TestCase
         ], (new InformativeStoreRequest())->attributes());
     }
 
-    public function test_messages_define_mensagens_customizadas(): void
+    public function test_messages_defines_custom_messages(): void
     {
         $this->assertSame([
             'level.in'                => 'O campo Nível deve ser Principal, Menu ou Login.',
@@ -177,12 +177,12 @@ class InformativeStoreRequestTest extends TestCase
         ], (new InformativeStoreRequest())->messages());
     }
 
-    private static function dadosValidos(): array
+    private static function validData(): array
     {
         return [
             'level'               => 'P',
-            'title'               => 'Manutenção programada',
-            'text'                => 'O sistema ficará indisponível.',
+            'title'               => 'Scheduled maintenance',
+            'text'                => 'The system will be unavailable.',
             'status'              => '1',
             'informative_type_id' => 1,
             'flex_table_id'       => 2,
@@ -194,10 +194,10 @@ class InformativeStoreRequestTest extends TestCase
         ];
     }
 
-    private function makeValidator(array $dados): ValidatorInstance
+    private function makeValidator(array $data): ValidatorInstance
     {
         $request = new InformativeStoreRequest();
 
-        return Validator::make($dados, $request->rules(), $request->messages(), $request->attributes());
+        return Validator::make($data, $request->rules(), $request->messages(), $request->attributes());
     }
 }

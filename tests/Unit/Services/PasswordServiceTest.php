@@ -15,57 +15,57 @@ class PasswordServiceTest extends TestCase
     {
         parent::setUp();
 
-        config()->set('auth.providers.users.salt', 'salt-de-teste');
+        config()->set('auth.providers.users.salt', 'test-salt');
 
         $this->service = new PasswordService();
     }
 
-    public function test_generate_concatena_nome_salt_e_senha(): void
+    public function test_generate_concatenates_name_salt_and_password(): void
     {
-        $this->assertSame(md5('fulano' . 'salt-de-teste' . 'secret123'), $this->service->generate('fulano', 'secret123'));
+        $this->assertSame(md5('johndoe' . 'test-salt' . 'secret123'), $this->service->generate('johndoe', 'secret123'));
     }
 
-    public function test_hash_tem_32_caracteres_hexadecimais(): void
+    public function test_hash_has_32_hexadecimal_characters(): void
     {
-        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $this->service->generate('fulano', 'secret123'));
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $this->service->generate('johndoe', 'secret123'));
     }
 
-    public function test_usa_o_salt_configurado_no_momento_da_geracao(): void
+    public function test_uses_the_salt_configured_at_generation_time(): void
     {
-        $antes = $this->service->generate('fulano', 'secret123');
+        $before = $this->service->generate('johndoe', 'secret123');
 
-        config()->set('auth.providers.users.salt', 'outro-salt');
+        config()->set('auth.providers.users.salt', 'other-salt');
 
-        $depois = $this->service->generate('fulano', 'secret123');
+        $after = $this->service->generate('johndoe', 'secret123');
 
-        $this->assertNotSame($antes, $depois);
-        $this->assertSame(md5('fulano' . 'outro-salt' . 'secret123'), $depois);
+        $this->assertNotSame($before, $after);
+        $this->assertSame(md5('johndoe' . 'other-salt' . 'secret123'), $after);
     }
 
-    public function test_salt_vazio_gera_md5_de_nome_e_senha(): void
+    public function test_empty_salt_generates_md5_of_name_and_password(): void
     {
         config()->set('auth.providers.users.salt', '');
 
-        $this->assertSame(md5('fulano' . 'secret123'), $this->service->generate('fulano', 'secret123'));
+        $this->assertSame(md5('johndoe' . 'secret123'), $this->service->generate('johndoe', 'secret123'));
     }
 
-    public function test_nomes_diferentes_geram_hashes_diferentes(): void
+    public function test_different_names_generate_different_hashes(): void
     {
-        $this->assertNotSame($this->service->generate('fulano', 'secret123'), $this->service->generate('beltrano', 'secret123'));
+        $this->assertNotSame($this->service->generate('johndoe', 'secret123'), $this->service->generate('janedoe', 'secret123'));
     }
 
-    public function test_senhas_diferentes_geram_hashes_diferentes(): void
+    public function test_different_passwords_generate_different_hashes(): void
     {
-        $this->assertNotSame($this->service->generate('fulano', 'secret123'), $this->service->generate('fulano', 'outra-senha'));
+        $this->assertNotSame($this->service->generate('johndoe', 'secret123'), $this->service->generate('johndoe', 'other-password'));
     }
 
-    public function test_geracao_e_deterministica(): void
+    public function test_generation_is_deterministic(): void
     {
-        $this->assertSame($this->service->generate('fulano', 'secret123'), $this->service->generate('fulano', 'secret123'));
+        $this->assertSame($this->service->generate('johndoe', 'secret123'), $this->service->generate('johndoe', 'secret123'));
     }
 
-    public function test_nome_e_senha_vazios_geram_md5_do_salt(): void
+    public function test_empty_name_and_password_generate_md5_of_salt(): void
     {
-        $this->assertSame(md5('salt-de-teste'), $this->service->generate('', ''));
+        $this->assertSame(md5('test-salt'), $this->service->generate('', ''));
     }
 }

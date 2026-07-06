@@ -25,12 +25,12 @@ class UserStoreRequestTest extends TestCase
         DB::table('grupo_usuarios')->insert(['id' => 1, 'nome' => 'Grupo Teste', 'status' => 1]);
     }
 
-    public function test_authorize_nega_visitante(): void
+    public function test_authorize_denies_guest(): void
     {
         $this->assertFalse((new UserStoreRequest())->authorize());
     }
 
-    public function test_authorize_permite_usuario_autenticado(): void
+    public function test_authorize_allows_authenticated_user(): void
     {
         $user     = new User();
         $user->id = 1;
@@ -39,12 +39,12 @@ class UserStoreRequestTest extends TestCase
         $this->assertTrue((new UserStoreRequest())->authorize());
     }
 
-    public function test_dados_completos_validos_passam(): void
+    public function test_complete_valid_data_passes(): void
     {
-        $this->assertFalse($this->makeValidator(self::dadosValidos())->fails());
+        $this->assertFalse($this->makeValidator(self::validData())->fails());
     }
 
-    public static function camposObrigatorios(): array
+    public static function requiredFields(): array
     {
         return [
             'name'               => ['name'],
@@ -58,92 +58,92 @@ class UserStoreRequestTest extends TestCase
         ];
     }
 
-    #[DataProvider('camposObrigatorios')]
-    public function test_campo_obrigatorio_ausente_reprova(string $campo): void
+    #[DataProvider('requiredFields')]
+    public function test_missing_required_field_fails(string $field): void
     {
-        $dados = self::dadosValidos();
-        unset($dados[$campo]);
+        $data = self::validData();
+        unset($data[$field]);
 
-        $validator = $this->makeValidator($dados);
+        $validator = $this->makeValidator($data);
 
         $this->assertTrue($validator->fails());
-        $this->assertArrayHasKey($campo, $validator->errors()->toArray());
+        $this->assertArrayHasKey($field, $validator->errors()->toArray());
     }
 
-    public static function valoresInvalidos(): array
+    public static function invalidValues(): array
     {
         return [
-            'name acima de 255'           => ['name', str_repeat('a', 256)],
-            'name nao string'             => ['name', 123],
-            'username acima de 255'       => ['username', str_repeat('a', 256)],
-            'email invalido'              => ['email', 'nao-e-email'],
-            'email acima de 255'          => ['email', str_repeat('a', 250) . '@example.com'],
-            'phone acima de 255'          => ['phone', str_repeat('9', 256)],
-            'can_access_systems invalido' => ['can_access_systems', '2'],
-            'status nao booleano'         => ['status', 'ativo'],
-            'password abaixo de 6'        => ['password', 'ab123'],
-            'group_id inexistente'        => ['group_id', 999],
+            'name above 255'             => ['name', str_repeat('a', 256)],
+            'name not a string'          => ['name', 123],
+            'username above 255'         => ['username', str_repeat('a', 256)],
+            'invalid email'              => ['email', 'nao-e-email'],
+            'email above 255'            => ['email', str_repeat('a', 250) . '@example.com'],
+            'phone above 255'            => ['phone', str_repeat('9', 256)],
+            'invalid can_access_systems' => ['can_access_systems', '2'],
+            'status not boolean'         => ['status', 'ativo'],
+            'password below 6'           => ['password', 'ab123'],
+            'nonexistent group_id'       => ['group_id', 999],
         ];
     }
 
-    #[DataProvider('valoresInvalidos')]
-    public function test_valor_invalido_reprova(string $campo, mixed $valor): void
+    #[DataProvider('invalidValues')]
+    public function test_invalid_value_fails(string $field, mixed $value): void
     {
-        $dados         = self::dadosValidos();
-        $dados[$campo] = $valor;
+        $data         = self::validData();
+        $data[$field] = $value;
 
-        if ($campo === 'password') {
-            $dados['password_confirmation'] = $valor;
+        if ($field === 'password') {
+            $data['password_confirmation'] = $value;
         }
 
-        $validator = $this->makeValidator($dados);
+        $validator = $this->makeValidator($data);
 
         $this->assertTrue($validator->fails());
-        $this->assertArrayHasKey($campo, $validator->errors()->toArray());
+        $this->assertArrayHasKey($field, $validator->errors()->toArray());
     }
 
-    public function test_senha_sem_confirmacao_reprova(): void
+    public function test_password_without_confirmation_fails(): void
     {
-        $dados = self::dadosValidos();
-        unset($dados['password_confirmation']);
+        $data = self::validData();
+        unset($data['password_confirmation']);
 
-        $validator = $this->makeValidator($dados);
+        $validator = $this->makeValidator($data);
 
         $this->assertTrue($validator->fails());
         $this->assertArrayHasKey('password', $validator->errors()->toArray());
     }
 
-    public function test_senha_com_confirmacao_divergente_reprova(): void
+    public function test_password_with_mismatched_confirmation_fails(): void
     {
-        $dados                          = self::dadosValidos();
-        $dados['password_confirmation'] = 'outra-senha';
+        $data                          = self::validData();
+        $data['password_confirmation'] = 'another-password';
 
-        $validator = $this->makeValidator($dados);
+        $validator = $this->makeValidator($data);
 
         $this->assertTrue($validator->fails());
         $this->assertArrayHasKey('password', $validator->errors()->toArray());
     }
 
-    public function test_email_duplicado_reprova_com_mensagem_customizada(): void
+    public function test_duplicate_email_fails_with_custom_message(): void
     {
         DB::table('usuarios')->insert([
             'id'       => 50,
             'grupo_id' => 1,
-            'login'    => 'existente',
-            'email'    => 'existente@example.com',
+            'login'    => 'existing',
+            'email'    => 'existing@example.com',
             'status'   => 1,
         ]);
 
-        $dados          = self::dadosValidos();
-        $dados['email'] = 'existente@example.com';
+        $data          = self::validData();
+        $data['email'] = 'existing@example.com';
 
-        $validator = $this->makeValidator($dados);
+        $validator = $this->makeValidator($data);
 
         $this->assertTrue($validator->fails());
         $this->assertSame('Este e-mail já está em uso.', $validator->errors()->first('email'));
     }
 
-    public function test_mensagens_de_erro_usam_atributos_customizados(): void
+    public function test_error_messages_use_custom_attributes(): void
     {
         $validator = $this->makeValidator([]);
 
@@ -153,7 +153,7 @@ class UserStoreRequestTest extends TestCase
         $this->assertStringContainsString('Grupo', $validator->errors()->first('group_id'));
     }
 
-    public function test_attributes_mapeia_todos_os_campos(): void
+    public function test_attributes_maps_all_fields(): void
     {
         $this->assertSame([
             'name'               => 'Nome',
@@ -167,7 +167,7 @@ class UserStoreRequestTest extends TestCase
         ], (new UserStoreRequest())->attributes());
     }
 
-    public function test_messages_define_mensagem_de_email_unico(): void
+    public function test_messages_defines_unique_email_message(): void
     {
         $this->assertSame(
             ['email.unique' => 'Este e-mail já está em uso.'],
@@ -175,12 +175,34 @@ class UserStoreRequestTest extends TestCase
         );
     }
 
-    private static function dadosValidos(): array
+    public function test_validated_sanitizes_text_but_preserves_password(): void
+    {
+        $user     = new User();
+        $user->id = 1;
+        $this->actingAs($user);
+
+        $data                          = self::validData();
+        $data['name']                  = '  <script>alert(1)</script>John Doe  ';
+        $data['password']              = '  secret123  ';
+        $data['password_confirmation'] = '  secret123  ';
+
+        $request = UserStoreRequest::create('/users', 'POST', $data);
+        $request->setContainer($this->app);
+        $request->setRedirector($this->app->make('redirect'));
+        $request->validateResolved();
+
+        $validated = $request->validated();
+
+        $this->assertSame('alert(1)John Doe', $validated['name']);
+        $this->assertSame('  secret123  ', $validated['password']);
+    }
+
+    private static function validData(): array
     {
         return [
-            'name'                  => 'Fulano de Tal',
-            'username'              => 'fulano',
-            'email'                 => 'fulano@example.com',
+            'name'                  => 'John Doe',
+            'username'              => 'johndoe',
+            'email'                 => 'johndoe@example.com',
             'phone'                 => '(11) 99999-9999',
             'can_access_systems'    => '1',
             'status'                => '1',
@@ -190,10 +212,10 @@ class UserStoreRequestTest extends TestCase
         ];
     }
 
-    private function makeValidator(array $dados): ValidatorInstance
+    private function makeValidator(array $data): ValidatorInstance
     {
         $request = new UserStoreRequest();
 
-        return Validator::make($dados, $request->rules(), $request->messages(), $request->attributes());
+        return Validator::make($data, $request->rules(), $request->messages(), $request->attributes());
     }
 }

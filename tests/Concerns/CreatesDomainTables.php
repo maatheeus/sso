@@ -7,10 +7,6 @@ namespace Tests\Concerns;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/**
- * Tabelas de domínio legadas (faq, informativos, acl_*, etc.) não possuem migrations.
- * Este trait as recria no sqlite de teste com as colunas que o código usa.
- */
 trait CreatesDomainTables
 {
     protected function createDomainTables(): void
@@ -60,6 +56,7 @@ trait CreatesDomainTables
                 $table->increments('id');
                 $table->string('nome', 255)->nullable();
                 $table->string('nome_fantasia', 255)->nullable();
+                $table->string('cnpj', 50)->nullable();
                 $table->unsignedTinyInteger('status')->nullable();
             });
         }

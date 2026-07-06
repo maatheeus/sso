@@ -9,64 +9,64 @@ use PHPUnit\Framework\TestCase;
 
 class LegacyPasswordServiceTest extends TestCase
 {
-    public function test_generate_concatena_login_salt_e_senha(): void
+    public function test_generate_concatenates_login_salt_and_password(): void
     {
-        $service = new LegacyPasswordService('meu-salt');
+        $service = new LegacyPasswordService('my-salt');
 
-        $this->assertSame(md5('fulano' . 'meu-salt' . 'secret123'), $service->generate('secret123', 'fulano'));
+        $this->assertSame(md5('johndoe' . 'my-salt' . 'secret123'), $service->generate('secret123', 'johndoe'));
     }
 
-    public function test_login_null_vira_string_vazia(): void
+    public function test_null_login_becomes_empty_string(): void
     {
-        $service = new LegacyPasswordService('meu-salt');
+        $service = new LegacyPasswordService('my-salt');
 
-        $this->assertSame(md5('' . 'meu-salt' . 'secret123'), $service->generate('secret123', null));
+        $this->assertSame(md5('' . 'my-salt' . 'secret123'), $service->generate('secret123', null));
     }
 
-    public function test_login_omitido_equivale_a_login_null(): void
+    public function test_omitted_login_is_equivalent_to_null_login(): void
     {
-        $service = new LegacyPasswordService('meu-salt');
+        $service = new LegacyPasswordService('my-salt');
 
         $this->assertSame($service->generate('secret123', null), $service->generate('secret123'));
     }
 
-    public function test_tudo_vazio_gera_md5_de_string_vazia(): void
+    public function test_everything_empty_generates_md5_of_empty_string(): void
     {
         $service = new LegacyPasswordService('');
 
         $this->assertSame('d41d8cd98f00b204e9800998ecf8427e', $service->generate(''));
     }
 
-    public function test_hash_tem_32_caracteres_hexadecimais(): void
+    public function test_hash_has_32_hexadecimal_characters(): void
     {
         $service = new LegacyPasswordService('salt');
 
-        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $service->generate('qualquer', 'login'));
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $service->generate('anything', 'login'));
     }
 
-    public function test_salts_diferentes_geram_hashes_diferentes(): void
+    public function test_different_salts_generate_different_hashes(): void
     {
         $serviceA = new LegacyPasswordService('salt-a');
         $serviceB = new LegacyPasswordService('salt-b');
 
-        $this->assertNotSame($serviceA->generate('secret', 'fulano'), $serviceB->generate('secret', 'fulano'));
+        $this->assertNotSame($serviceA->generate('secret', 'johndoe'), $serviceB->generate('secret', 'johndoe'));
     }
 
-    public function test_logins_diferentes_geram_hashes_diferentes(): void
+    public function test_different_logins_generate_different_hashes(): void
     {
         $service = new LegacyPasswordService('salt');
 
-        $this->assertNotSame($service->generate('secret', 'fulano'), $service->generate('secret', 'beltrano'));
+        $this->assertNotSame($service->generate('secret', 'johndoe'), $service->generate('secret', 'janedoe'));
     }
 
-    public function test_geracao_e_deterministica(): void
+    public function test_generation_is_deterministic(): void
     {
         $service = new LegacyPasswordService('salt');
 
-        $this->assertSame($service->generate('secret', 'fulano'), $service->generate('secret', 'fulano'));
+        $this->assertSame($service->generate('secret', 'johndoe'), $service->generate('secret', 'johndoe'));
     }
 
-    public function test_suporta_caracteres_multibyte(): void
+    public function test_supports_multibyte_characters(): void
     {
         $service = new LegacyPasswordService('sál');
 

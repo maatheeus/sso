@@ -5,21 +5,27 @@ declare(strict_types = 1);
 namespace App\Http\Controllers;
 
 use App\Actions\Clients\CreateClientAction;
+use App\Actions\Clients\ToggleClientStatusAction;
 use App\Actions\Clients\UpdateClientAction;
+use App\Actions\Clients\UpdateClientCnpjAction;
 use App\Http\Requests\ClientIndexRequest;
 use App\Http\Requests\ClientStoreRequest;
+use App\Http\Requests\ClientUpdateCnpjRequest;
 use App\Http\Requests\ClientUpdateRequest;
 use App\Models\Client;
-use App\Models\CompanyClient;
-use App\Models\Product;
 use App\Repositories\ClientRepository;
+use App\Repositories\CompanyClientRepository;
+use App\Repositories\ProductRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 final class ClientController extends Controller
 {
-    public function __construct(private readonly ClientRepository $clientRepository)
-    {
+    public function __construct(
+        private readonly ClientRepository $clientRepository,
+        private readonly CompanyClientRepository $companyClientRepository,
+        private readonly ProductRepository $productRepository,
+    ) {
         $this->authorizeResource(Client::class);
     }
 
@@ -71,11 +77,29 @@ final class ClientController extends Controller
         return to_route('clients.index')->success(__('messages.clients.deleted'));
     }
 
+    public function updateCnpj(ClientUpdateCnpjRequest $request, Client $client, UpdateClientCnpjAction $action): RedirectResponse
+    {
+        $this->authorize('update', $client);
+
+        $action->handle($client, $request->validated('cnpj'));
+
+        return back()->success(__('messages.clients.cnpj_updated'));
+    }
+
+    public function toggleStatus(Client $client, ToggleClientStatusAction $action): RedirectResponse
+    {
+        $this->authorize('update', $client);
+
+        $client = $action->handle($client);
+
+        return back()->success(__($client->status ? 'messages.clients.status_activated' : 'messages.clients.status_deactivated'));
+    }
+
     private function formOptions(): array
     {
         return [
-            'companies' => CompanyClient::orderBy('nome_fantasia')->get(['id', 'nome_fantasia']),
-            'products'  => Product::orderBy('nome')->get(['id', 'nome']),
+            'companies' => $this->companyClientRepository->all(),
+            'products'  => $this->productRepository->all(),
         ];
     }
 }

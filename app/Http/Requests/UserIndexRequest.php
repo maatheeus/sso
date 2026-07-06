@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\SanitizesInput;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UserIndexRequest extends FormRequest
 {
+    use SanitizesInput;
+
     public function authorize(): bool
     {
         return true;
@@ -24,7 +27,7 @@ class UserIndexRequest extends FormRequest
     public function filters(): array
     {
         return [
-            'name'    => $this->input('name', ''),
+            'name'    => $this->sanitizeValue($this->input('name', '')),
             'status'  => $this->input('status', ''),
             'orderBy' => $this->input('orderBy', 'created'),
             'order'   => $this->input('order', 'desc'),

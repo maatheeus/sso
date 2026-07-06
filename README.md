@@ -1,4 +1,6 @@
-<p align="center"><img src="public/images/centraliza-logo.png" width="250" alt="Centraliza Logo"></p>
+<p align="center">
+    <img src="public/images/centraliza-logo.png" width="250" alt="Centraliza Logo">
+</p>
 
 # Centraliza - Inforgeneses
 

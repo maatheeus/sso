@@ -8,6 +8,13 @@
             </div>
         </div>
     @endif
+    @if($errors->any())
+        <div class="mb-4">
+            <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700" role="alert">
+                <span class="block sm:inline">{{ $errors->first() }}</span>
+            </div>
+        </div>
+    @endif
 <div class="flex flex-col gap-6">
     <div class="bg-[#FFFBFE] rounded-lg shadow-sm flex items-center justify-between px-6 py-4 border border-[#CAC4D0]">
         <h1 class="text-xl font-semibold text-[#1D1B20] flex items-center gap-3">
@@ -22,8 +29,8 @@
     </div>
     <form method="GET" action="" class="bg-[#FFFBFE] rounded-lg shadow-sm flex flex-wrap gap-4 p-5 items-end border border-[#CAC4D0]">
         <div class="flex flex-col flex-1 min-w-45">
-            <label for="name" class="mb-1 block text-xs font-medium text-[#49454F]">Filtrar por descrição ou banco</label>
-            <input type="text" name="name" id="name" value="{{ $name }}" class="h-11 w-full rounded-lg border border-[#79747E] bg-[#FFFBFE] px-3 text-sm text-[#1D1B20] outline-none transition placeholder:text-[#79747E] focus:border-[#273F5B] focus:ring-2 focus:ring-[#273F5B]/20" placeholder="Descrição ou nome do banco">
+            <label for="name" class="mb-1 block text-xs font-medium text-[#49454F]">Filtrar por descrição, banco ou CNPJ</label>
+            <input type="text" name="name" id="name" value="{{ $name }}" class="h-11 w-full rounded-lg border border-[#79747E] bg-[#FFFBFE] px-3 text-sm text-[#1D1B20] outline-none transition placeholder:text-[#79747E] focus:border-[#273F5B] focus:ring-2 focus:ring-[#273F5B]/20" placeholder="Descrição, nome do banco ou CNPJ">
         </div>
         <div class="flex flex-col flex-1 min-w-30">
             <label for="status" class="mb-1 block text-xs font-medium text-[#49454F]">Status</label>
@@ -60,6 +67,7 @@
                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-[#49454F]">ID</th>
                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-[#49454F]">Descrição</th>
                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-[#49454F]">Empresa Cliente</th>
+                    <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-[#49454F]">CNPJ</th>
                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-[#49454F]">Produto</th>
                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-[#49454F]">Driver</th>
                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-[#49454F]">Status</th>
@@ -72,6 +80,17 @@
                     <td class="px-4 py-3">{{ $client->id }}</td>
                     <td class="px-4 py-3 font-medium">{{ $client->descricao ?? $client->nome_banco }}</td>
                     <td class="px-4 py-3">{{ $client->companyClient?->nome_fantasia ?? '-' }}</td>
+                    <td class="px-4 py-3">
+                        <form action="{{ route('clients.updateCnpj', $client->id) }}" method="POST" class="update-cnpj-form flex items-center gap-2">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="cnpj" class="cnpj-input" value="{{ $client->cnpj }}">
+                            <span class="cnpj-value">{{ $client->cnpj ?: '-' }}</span>
+                            <button type="button" title="Editar CNPJ" class="edit-cnpj-btn inline-flex h-7 w-7 items-center justify-center rounded-full text-[#6750A4] transition hover:bg-[#EADDFF]">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                        </form>
+                    </td>
                     <td class="px-4 py-3">{{ $client->product?->nome ?? '-' }}</td>
                     <td class="px-4 py-3">
                         @if($client->driver_db)
@@ -91,6 +110,13 @@
                         <div class="flex items-center justify-center gap-2">
                             <a href="{{ route('clients.show', $client->id) }}" title="Visualizar" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#273F5B] transition hover:bg-[#EADDFF]"><i class="fa-solid fa-eye"></i></a>
                             <a href="{{ route('clients.edit', $client->id) }}" title="Editar" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#6750A4] transition hover:bg-[#EADDFF]"><i class="fa-solid fa-pen-to-square"></i></a>
+                            <form action="{{ route('clients.toggleStatus', $client->id) }}" method="POST" class="inline-block toggle-status-form">
+                                @csrf
+                                @method('PATCH')
+                                <button type="button" title="{{ $client->status ? 'Inativar' : 'Ativar' }}" class="inline-flex h-8 w-8 items-center justify-center rounded-full {{ $client->status ? 'text-orange-600 hover:bg-orange-50' : 'text-green-700 hover:bg-green-50' }} transition">
+                                    <i class="fa-solid {{ $client->status ? 'fa-toggle-off' : 'fa-toggle-on' }}"></i>
+                                </button>
+                            </form>
                             <form action="{{ route('clients.destroy', $client->id) }}" method="POST" class="inline-block delete-client-form">
                                 @csrf
                                 @method('DELETE')
@@ -103,7 +129,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="7" class="py-8 text-center text-[#79747E]">Nenhum cliente encontrado.</td>
+                    <td colspan="8" class="py-8 text-center text-[#79747E]">Nenhum cliente encontrado.</td>
                 </tr>
                 @endforelse
             </tbody>
@@ -137,6 +163,57 @@ document.addEventListener('DOMContentLoaded', function () {
                 confirmButtonText: 'Excluir',
                 cancelButtonText: 'Cancelar',
                 focusCancel: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+
+    document.querySelectorAll('.update-cnpj-form').forEach(function(form) {
+        var button = form.querySelector('.edit-cnpj-btn');
+        var input = form.querySelector('.cnpj-input');
+
+        button.addEventListener('click', function () {
+            Swal.fire({
+                title: 'Editar CNPJ',
+                input: 'text',
+                inputValue: input.value,
+                inputPlaceholder: '00.000.000/0000-00',
+                showCancelButton: true,
+                confirmButtonColor: '#273F5B',
+                cancelButtonColor: '#79747E',
+                confirmButtonText: 'Salvar',
+                cancelButtonText: 'Cancelar',
+                inputValidator: function (value) {
+                    if (!value) {
+                        return 'Informe o CNPJ';
+                    }
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    input.value = result.value;
+                    form.submit();
+                }
+            });
+        });
+    });
+
+    document.querySelectorAll('.toggle-status-form').forEach(function(form) {
+        var button = form.querySelector('button[type="button"]');
+        var activating = button.querySelector('i').classList.contains('fa-toggle-on');
+
+        button.addEventListener('click', function () {
+            Swal.fire({
+                title: activating ? 'Ativar cliente?' : 'Inativar cliente?',
+                text: activating ? 'O cliente voltará a ficar ativo.' : 'O cliente ficará inativo.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#273F5B',
+                cancelButtonColor: '#79747E',
+                confirmButtonText: activating ? 'Ativar' : 'Inativar',
+                cancelButtonText: 'Cancelar'
             }).then((result) => {
                 if (result.isConfirmed) {
                     form.submit();

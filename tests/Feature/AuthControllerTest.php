@@ -6,19 +6,19 @@ namespace Tests\Feature;
 
 final class AuthControllerTest extends FeatureTestCase
 {
-    public function test_rota_raiz_redireciona_visitante_para_login(): void
+    public function test_root_route_redirects_guest_to_login(): void
     {
         $this->get('/')->assertRedirect('/login');
     }
 
-    public function test_tela_de_login_e_exibida_para_visitante(): void
+    public function test_login_screen_is_displayed_for_guest(): void
     {
         $this->get('/login')
             ->assertOk()
             ->assertViewIs('login');
     }
 
-    public function test_usuario_autenticado_e_redirecionado_da_tela_de_login_para_home(): void
+    public function test_authenticated_user_is_redirected_from_login_screen_to_home(): void
     {
         $user = $this->createUser($this->createGroup());
 
@@ -27,7 +27,7 @@ final class AuthControllerTest extends FeatureTestCase
             ->assertRedirect(route('home'));
     }
 
-    public function test_login_com_credenciais_validas_redireciona_para_home(): void
+    public function test_login_with_valid_credentials_redirects_to_home(): void
     {
         $user = $this->createUser($this->createGroup(), ['login' => 'joao.silva'], 'senha-forte');
 
@@ -40,7 +40,7 @@ final class AuthControllerTest extends FeatureTestCase
         $this->assertAuthenticatedAs($user);
     }
 
-    public function test_login_com_senha_incorreta_retorna_erro_e_mantem_visitante(): void
+    public function test_login_with_incorrect_password_returns_error_and_keeps_guest(): void
     {
         $this->createUser($this->createGroup(), ['login' => 'joao.silva'], 'senha-forte');
 
@@ -55,7 +55,7 @@ final class AuthControllerTest extends FeatureTestCase
         $this->assertGuest();
     }
 
-    public function test_login_com_usuario_inexistente_retorna_erro(): void
+    public function test_login_with_nonexistent_user_returns_error(): void
     {
         $response = $this->from('/login')->post('/login', [
             'login'    => 'nao.existe',
@@ -67,7 +67,7 @@ final class AuthControllerTest extends FeatureTestCase
         $this->assertGuest();
     }
 
-    public function test_login_exige_login_e_senha(): void
+    public function test_login_requires_login_and_password(): void
     {
         $response = $this->from('/login')->post('/login', []);
 
@@ -76,7 +76,7 @@ final class AuthControllerTest extends FeatureTestCase
         $this->assertGuest();
     }
 
-    public function test_logout_encerra_a_sessao_e_redireciona_para_login(): void
+    public function test_logout_ends_session_and_redirects_to_login(): void
     {
         $user = $this->createUser($this->createGroup());
 
@@ -86,17 +86,17 @@ final class AuthControllerTest extends FeatureTestCase
         $this->assertGuest();
     }
 
-    public function test_logout_exige_autenticacao(): void
+    public function test_logout_requires_authentication(): void
     {
         $this->post('/logout')->assertRedirect(route('login'));
     }
 
-    public function test_home_exige_autenticacao(): void
+    public function test_home_requires_authentication(): void
     {
         $this->get('/home')->assertRedirect(route('login'));
     }
 
-    public function test_home_e_exibida_para_usuario_autenticado(): void
+    public function test_home_is_displayed_for_authenticated_user(): void
     {
         $user = $this->createUser($this->createGroup());
 

@@ -24,14 +24,14 @@ class UpdateInformativeActionTest extends TestCase
         $this->action = app(UpdateInformativeAction::class);
     }
 
-    public function test_handle_atualiza_os_dados_do_informativo(): void
+    public function test_handle_updates_informative_data(): void
     {
         $informative = $this->createInformative();
 
         $result = $this->action->handle($informative, [
-            'level'               => 'baixa',
-            'title'               => 'Título atualizado',
-            'text'                => 'Texto atualizado.',
+            'level'               => 'low',
+            'title'               => 'Updated title',
+            'text'                => 'Updated text.',
             'status'              => '0',
             'informative_type_id' => '9',
             'flex_table_id'       => '8',
@@ -46,9 +46,9 @@ class UpdateInformativeActionTest extends TestCase
 
         $fresh = Informative::query()->findOrFail($informative->id);
 
-        $this->assertSame('baixa', $fresh->nivel);
-        $this->assertSame('Título atualizado', $fresh->titulo);
-        $this->assertSame('Texto atualizado.', $fresh->texto);
+        $this->assertSame('low', $fresh->nivel);
+        $this->assertSame('Updated title', $fresh->titulo);
+        $this->assertSame('Updated text.', $fresh->texto);
         $this->assertSame(0, (int) $fresh->status);
         $this->assertSame(9, (int) $fresh->tipo_informativo_id);
         $this->assertSame(8, (int) $fresh->tabelas_flex_id);
@@ -59,14 +59,14 @@ class UpdateInformativeActionTest extends TestCase
         $this->assertSame(15, (int) $fresh->periodicidade_dias);
     }
 
-    public function test_handle_nao_altera_a_data_de_criacao(): void
+    public function test_handle_does_not_change_creation_date(): void
     {
         $informative     = $this->createInformative();
         $createdOriginal = $informative->created;
 
         $this->action->handle($informative, [
-            'level'               => 'alta',
-            'title'               => 'Título atualizado',
+            'level'               => 'high',
+            'title'               => 'Updated title',
             'status'              => '1',
             'informative_type_id' => '2',
             'flex_table_id'       => '3',
@@ -82,9 +82,9 @@ class UpdateInformativeActionTest extends TestCase
     private function createInformative(): Informative
     {
         $informative                       = new Informative();
-        $informative->nivel                = 'alta';
-        $informative->titulo               = 'Título original';
-        $informative->texto                = 'Texto original.';
+        $informative->nivel                = 'high';
+        $informative->titulo               = 'Original title';
+        $informative->texto                = 'Original text.';
         $informative->status               = 1;
         $informative->tipo_informativo_id  = 2;
         $informative->tabelas_flex_id      = 3;

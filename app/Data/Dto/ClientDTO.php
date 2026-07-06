@@ -23,6 +23,7 @@ readonly class ClientDTO
         public ?string $activationDeadline,
         public ?string $blockDate,
         public ?string $activationNote,
+        public ?string $cnpj,
     ) {
     }
 
@@ -45,6 +46,7 @@ readonly class ClientDTO
             activationDeadline: $data['activation_deadline'] ?? null,
             blockDate: $data['block_date'] ?? null,
             activationNote: $data['activation_note'] ?? null,
+            cnpj: $data['cnpj'] ?? null,
         );
     }
 }

@@ -24,13 +24,13 @@ class UpdateInformativeTypeActionTest extends TestCase
         $this->action = app(UpdateInformativeTypeAction::class);
     }
 
-    public function test_handle_atualiza_os_dados_do_tipo(): void
+    public function test_handle_updates_type_data(): void
     {
         $informativeType = $this->createInformativeType();
 
         $result = $this->action->handle($informativeType, [
-            'description' => 'Descrição Atualizada',
-            'initials'    => 'DA',
+            'description' => 'Updated Description',
+            'initials'    => 'UD',
             'status'      => '0',
         ]);
 
@@ -38,18 +38,18 @@ class UpdateInformativeTypeActionTest extends TestCase
 
         $fresh = InformativeType::query()->findOrFail($informativeType->id);
 
-        $this->assertSame('Descrição Atualizada', $fresh->descricao);
-        $this->assertSame('DA', $fresh->sigla);
+        $this->assertSame('Updated Description', $fresh->descricao);
+        $this->assertSame('UD', $fresh->sigla);
         $this->assertSame(0, (int) $fresh->status);
     }
 
-    public function test_handle_nao_altera_a_data_de_criacao(): void
+    public function test_handle_does_not_change_creation_date(): void
     {
         $informativeType = $this->createInformativeType();
         $createdOriginal = $informativeType->created;
 
         $this->action->handle($informativeType, [
-            'description' => 'Descrição Atualizada',
+            'description' => 'Updated Description',
             'status'      => '1',
         ]);
 
@@ -61,8 +61,8 @@ class UpdateInformativeTypeActionTest extends TestCase
     private function createInformativeType(): InformativeType
     {
         $informativeType            = new InformativeType();
-        $informativeType->descricao = 'Comunicado Geral';
-        $informativeType->sigla     = 'CG';
+        $informativeType->descricao = 'General Announcement';
+        $informativeType->sigla     = 'GA';
         $informativeType->status    = 1;
         $informativeType->created   = '2020-01-01 00:00:00';
 

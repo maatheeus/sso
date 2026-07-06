@@ -24,12 +24,12 @@ class ClientStoreRequestTest extends TestCase
         $this->createDomainTables();
     }
 
-    public function test_authorize_nega_visitante(): void
+    public function test_authorize_denies_guest(): void
     {
         $this->assertFalse((new ClientStoreRequest())->authorize());
     }
 
-    public function test_authorize_permite_usuario_autenticado(): void
+    public function test_authorize_allows_authenticated_user(): void
     {
         $user     = new User();
         $user->id = 1;
@@ -38,15 +38,15 @@ class ClientStoreRequestTest extends TestCase
         $this->assertTrue((new ClientStoreRequest())->authorize());
     }
 
-    public function test_dados_completos_validos_passam(): void
+    public function test_complete_valid_data_passes(): void
     {
         DB::table('empresas_clientes')->insert(['id' => 1, 'nome' => 'Empresa X', 'status' => 1]);
         DB::table('produtos')->insert(['id' => 2, 'nome' => 'Produto Y', 'status' => 1]);
 
-        $this->assertFalse($this->makeValidator(self::dadosValidos())->fails());
+        $this->assertFalse($this->makeValidator(self::validData())->fails());
     }
 
-    public function test_somente_obrigatorios_passam(): void
+    public function test_only_required_fields_pass(): void
     {
         $validator = $this->makeValidator([
             'database_name' => 'banco_cliente',
@@ -59,7 +59,7 @@ class ClientStoreRequestTest extends TestCase
         $this->assertFalse($validator->fails());
     }
 
-    public static function camposObrigatorios(): array
+    public static function requiredFields(): array
     {
         return [
             'database_name' => ['database_name'],
@@ -70,56 +70,57 @@ class ClientStoreRequestTest extends TestCase
         ];
     }
 
-    #[DataProvider('camposObrigatorios')]
-    public function test_campo_obrigatorio_ausente_reprova(string $campo): void
+    #[DataProvider('requiredFields')]
+    public function test_missing_required_field_fails(string $field): void
     {
-        $dados = self::dadosValidosSemExists();
-        unset($dados[$campo]);
+        $data = self::validDataWithoutExists();
+        unset($data[$field]);
 
-        $validator = $this->makeValidator($dados);
+        $validator = $this->makeValidator($data);
 
         $this->assertTrue($validator->fails());
-        $this->assertArrayHasKey($campo, $validator->errors()->toArray());
+        $this->assertArrayHasKey($field, $validator->errors()->toArray());
     }
 
-    public static function valoresInvalidos(): array
+    public static function invalidValues(): array
     {
         return [
-            'company_client_id nao inteiro' => ['company_client_id', 'abc'],
-            'company_client_id inexistente' => ['company_client_id', 999],
-            'product_id nao inteiro'        => ['product_id', 'abc'],
-            'product_id inexistente'        => ['product_id', 999],
-            'company_code acima de 10'      => ['company_code', str_repeat('a', 11)],
-            'description acima de 50'       => ['description', str_repeat('a', 51)],
-            'database_name acima de 100'    => ['database_name', str_repeat('a', 101)],
-            'database_name nao string'      => ['database_name', 123],
-            'host acima de 50'              => ['host', str_repeat('a', 51)],
-            'driver fora da lista'          => ['driver', 'oracle'],
-            'username acima de 100'         => ['username', str_repeat('a', 101)],
-            'password acima de 100'         => ['password', str_repeat('a', 101)],
-            'master_user acima de 10'       => ['master_user', str_repeat('a', 11)],
-            'status nao booleano'           => ['status', 'ativo'],
-            'internal nao booleano'         => ['internal', 'sim'],
-            'client_url acima de 255'       => ['client_url', str_repeat('a', 256)],
-            'activation_deadline invalida'  => ['activation_deadline', 'nao-e-data'],
-            'block_date invalida'           => ['block_date', 'nao-e-data'],
-            'activation_note nao string'    => ['activation_note', ['x']],
+            'company_client_id not integer' => ['company_client_id', 'abc'],
+            'company_client_id nonexistent' => ['company_client_id', 999],
+            'product_id not integer'        => ['product_id', 'abc'],
+            'product_id nonexistent'        => ['product_id', 999],
+            'company_code over 10'          => ['company_code', str_repeat('a', 11)],
+            'description over 50'           => ['description', str_repeat('a', 51)],
+            'cnpj over 50'                  => ['cnpj', str_repeat('a', 51)],
+            'database_name over 100'        => ['database_name', str_repeat('a', 101)],
+            'database_name not string'      => ['database_name', 123],
+            'host over 50'                  => ['host', str_repeat('a', 51)],
+            'driver outside list'           => ['driver', 'oracle'],
+            'username over 100'             => ['username', str_repeat('a', 101)],
+            'password over 100'             => ['password', str_repeat('a', 101)],
+            'master_user over 10'           => ['master_user', str_repeat('a', 11)],
+            'status not boolean'            => ['status', 'ativo'],
+            'internal not boolean'          => ['internal', 'sim'],
+            'client_url over 255'           => ['client_url', str_repeat('a', 256)],
+            'activation_deadline invalid'   => ['activation_deadline', 'nao-e-data'],
+            'block_date invalid'            => ['block_date', 'nao-e-data'],
+            'activation_note not string'    => ['activation_note', ['x']],
         ];
     }
 
-    #[DataProvider('valoresInvalidos')]
-    public function test_valor_invalido_reprova(string $campo, mixed $valor): void
+    #[DataProvider('invalidValues')]
+    public function test_invalid_value_fails(string $field, mixed $value): void
     {
-        $dados         = self::dadosValidosSemExists();
-        $dados[$campo] = $valor;
+        $data         = self::validDataWithoutExists();
+        $data[$field] = $value;
 
-        $validator = $this->makeValidator($dados);
+        $validator = $this->makeValidator($data);
 
         $this->assertTrue($validator->fails());
-        $this->assertArrayHasKey($campo, $validator->errors()->toArray());
+        $this->assertArrayHasKey($field, $validator->errors()->toArray());
     }
 
-    public static function driversValidos(): array
+    public static function validDrivers(): array
     {
         return [
             'mssql'    => ['mssql'],
@@ -129,16 +130,16 @@ class ClientStoreRequestTest extends TestCase
         ];
     }
 
-    #[DataProvider('driversValidos')]
-    public function test_drivers_da_lista_passam(string $driver): void
+    #[DataProvider('validDrivers')]
+    public function test_drivers_in_list_pass(string $driver): void
     {
-        $dados           = self::dadosValidosSemExists();
-        $dados['driver'] = $driver;
+        $data           = self::validDataWithoutExists();
+        $data['driver'] = $driver;
 
-        $this->assertFalse($this->makeValidator($dados)->fails());
+        $this->assertFalse($this->makeValidator($data)->fails());
     }
 
-    public function test_mensagens_de_erro_usam_atributos_customizados(): void
+    public function test_error_messages_use_custom_attributes(): void
     {
         $validator = $this->makeValidator([]);
 
@@ -147,13 +148,14 @@ class ClientStoreRequestTest extends TestCase
         $this->assertStringContainsString('Senha', $validator->errors()->first('password'));
     }
 
-    public function test_attributes_mapeia_todos_os_campos(): void
+    public function test_attributes_maps_all_fields(): void
     {
         $this->assertSame([
             'company_client_id'   => 'Empresa Cliente',
             'product_id'          => 'Produto',
             'company_code'        => 'Código da Empresa',
             'description'         => 'Descrição',
+            'cnpj'                => 'CNPJ',
             'database_name'       => 'Nome do Banco',
             'host'                => 'Host',
             'driver'              => 'Driver',
@@ -169,15 +171,15 @@ class ClientStoreRequestTest extends TestCase
         ], (new ClientStoreRequest())->attributes());
     }
 
-    private static function dadosValidos(): array
+    private static function validData(): array
     {
-        return self::dadosValidosSemExists() + [
+        return self::validDataWithoutExists() + [
             'company_client_id' => 1,
             'product_id'        => 2,
         ];
     }
 
-    private static function dadosValidosSemExists(): array
+    private static function validDataWithoutExists(): array
     {
         return [
             'company_code'        => 'EMP01',
@@ -197,10 +199,10 @@ class ClientStoreRequestTest extends TestCase
         ];
     }
 
-    private function makeValidator(array $dados): ValidatorInstance
+    private function makeValidator(array $data): ValidatorInstance
     {
         $request = new ClientStoreRequest();
 
-        return Validator::make($dados, $request->rules(), $request->messages(), $request->attributes());
+        return Validator::make($data, $request->rules(), $request->messages(), $request->attributes());
     }
 }

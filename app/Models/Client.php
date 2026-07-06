@@ -21,6 +21,7 @@ class Client extends Model
         'empresas_clientes_id',
         'produtos_id',
         'codigo_empresa',
+        'cnpj',
         'descricao',
         'nome_banco',
         'host',

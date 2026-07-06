@@ -12,12 +12,12 @@ use Tests\TestCase;
 
 class FaqUpdateRequestTest extends TestCase
 {
-    public function test_estende_o_store_request(): void
+    public function test_extends_the_store_request(): void
     {
         $this->assertInstanceOf(FaqStoreRequest::class, new FaqUpdateRequest());
     }
 
-    public function test_herda_regras_mensagens_e_atributos_do_store(): void
+    public function test_inherits_rules_messages_and_attributes_from_store(): void
     {
         $store  = new FaqStoreRequest();
         $update = new FaqUpdateRequest();
@@ -27,12 +27,12 @@ class FaqUpdateRequestTest extends TestCase
         $this->assertSame($store->attributes(), $update->attributes());
     }
 
-    public function test_authorize_nega_visitante(): void
+    public function test_authorize_denies_guest(): void
     {
         $this->assertFalse((new FaqUpdateRequest())->authorize());
     }
 
-    public function test_authorize_permite_usuario_autenticado(): void
+    public function test_authorize_allows_authenticated_user(): void
     {
         $user     = new User();
         $user->id = 1;
@@ -41,7 +41,7 @@ class FaqUpdateRequestTest extends TestCase
         $this->assertTrue((new FaqUpdateRequest())->authorize());
     }
 
-    public function test_dados_validos_passam(): void
+    public function test_valid_data_passes(): void
     {
         $request = new FaqUpdateRequest();
 
@@ -53,7 +53,7 @@ class FaqUpdateRequestTest extends TestCase
         $this->assertFalse($validator->fails());
     }
 
-    public function test_question_obrigatoria_reprova_quando_ausente(): void
+    public function test_question_required_fails_when_missing(): void
     {
         $request = new FaqUpdateRequest();
 

@@ -10,12 +10,21 @@ use App\Repositories\ClientRepository;
 
 final readonly class UpdateClientAction
 {
-    public function __construct(private ClientRepository $clientRepository)
-    {
+    public function __construct(
+        private ClientRepository $clientRepository,
+        private UpdateClientCnpjAction $updateClientCnpjAction,
+    ) {
     }
 
     public function handle(Client $client, array $data): Client
     {
-        return $this->clientRepository->updateClient($client, ClientDTO::fromArray($data));
+        $dto    = ClientDTO::fromArray($data);
+        $client = $this->clientRepository->updateClient($client, $dto);
+
+        if ($dto->cnpj !== null) {
+            $this->updateClientCnpjAction->handle($client, $dto->cnpj);
+        }
+
+        return $client;
     }
 }

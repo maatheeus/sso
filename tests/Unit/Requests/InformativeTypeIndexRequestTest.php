@@ -13,12 +13,12 @@ use Tests\TestCase;
 
 class InformativeTypeIndexRequestTest extends TestCase
 {
-    public function test_authorize_nega_visitante(): void
+    public function test_authorize_denies_guest(): void
     {
         $this->assertFalse((new InformativeTypeIndexRequest())->authorize());
     }
 
-    public function test_authorize_permite_usuario_autenticado(): void
+    public function test_authorize_allows_authenticated_user(): void
     {
         $user     = new User();
         $user->id = 1;
@@ -27,12 +27,12 @@ class InformativeTypeIndexRequestTest extends TestCase
         $this->assertTrue((new InformativeTypeIndexRequest())->authorize());
     }
 
-    public function test_dados_vazios_passam(): void
+    public function test_empty_data_passes(): void
     {
         $this->assertFalse($this->makeValidator([])->fails());
     }
 
-    public function test_dados_validos_passam(): void
+    public function test_valid_data_passes(): void
     {
         $validator = $this->makeValidator([
             'description' => 'Comunicado geral',
@@ -45,28 +45,28 @@ class InformativeTypeIndexRequestTest extends TestCase
         $this->assertFalse($validator->fails());
     }
 
-    public static function dadosInvalidos(): array
+    public static function invalidData(): array
     {
         return [
-            'description acima de 255' => [['description' => str_repeat('a', 256)], 'description'],
-            'description nao string'   => [['description' => 123], 'description'],
-            'initials acima de 2'      => [['initials' => 'ABC'], 'initials'],
-            'status invalido'          => [['status' => 'pendente'], 'status'],
-            'orderBy invalido'         => [['orderBy' => 'id'], 'orderBy'],
-            'order invalido'           => [['order' => 'aleatorio'], 'order'],
+            'description above 255'    => [['description' => str_repeat('a', 256)], 'description'],
+            'description not a string' => [['description' => 123], 'description'],
+            'initials above 2'         => [['initials' => 'ABC'], 'initials'],
+            'invalid status'           => [['status' => 'pendente'], 'status'],
+            'invalid orderBy'          => [['orderBy' => 'id'], 'orderBy'],
+            'invalid order'            => [['order' => 'aleatorio'], 'order'],
         ];
     }
 
-    #[DataProvider('dadosInvalidos')]
-    public function test_dados_invalidos_reprovam(array $dados, string $campo): void
+    #[DataProvider('invalidData')]
+    public function test_invalid_data_fails(array $data, string $field): void
     {
-        $validator = $this->makeValidator($dados);
+        $validator = $this->makeValidator($data);
 
         $this->assertTrue($validator->fails());
-        $this->assertArrayHasKey($campo, $validator->errors()->toArray());
+        $this->assertArrayHasKey($field, $validator->errors()->toArray());
     }
 
-    public function test_filters_retorna_padroes_quando_sem_entrada(): void
+    public function test_filters_returns_defaults_when_no_input(): void
     {
         $request = InformativeTypeIndexRequest::create('/informative-types', 'GET');
 
@@ -79,7 +79,7 @@ class InformativeTypeIndexRequestTest extends TestCase
         ], $request->filters());
     }
 
-    public function test_filters_retorna_valores_informados(): void
+    public function test_filters_returns_provided_values(): void
     {
         $request = InformativeTypeIndexRequest::create('/informative-types', 'GET', [
             'description' => 'Aviso',
@@ -98,10 +98,23 @@ class InformativeTypeIndexRequestTest extends TestCase
         ], $request->filters());
     }
 
-    private function makeValidator(array $dados): ValidatorInstance
+    public function test_filters_sanitizes_html_tags_and_whitespace(): void
+    {
+        $request = InformativeTypeIndexRequest::create('/informative-types', 'GET', [
+            'description' => '  <b>Aviso</b>  ',
+            'initials'    => '  <i>AV</i>  ',
+        ]);
+
+        $filters = $request->filters();
+
+        $this->assertSame('Aviso', $filters['description']);
+        $this->assertSame('AV', $filters['initials']);
+    }
+
+    private function makeValidator(array $data): ValidatorInstance
     {
         $request = new InformativeTypeIndexRequest();
 
-        return Validator::make($dados, $request->rules(), $request->messages(), $request->attributes());
+        return Validator::make($data, $request->rules(), $request->messages(), $request->attributes());
     }
 }

@@ -16,10 +16,6 @@ class LegacyUserProviderTest extends TestCase
 
     private LegacyUserProvider $provider;
 
-    /**
-     * Salt efetivo usado pelo provider: env('LEGACY_PASSWORD_SALT') quando definido,
-     * senão o salt passado ao construtor.
-     */
     private string $salt;
 
     protected function setUp(): void
@@ -28,126 +24,126 @@ class LegacyUserProviderTest extends TestCase
 
         $this->createLegacyTables();
 
-        $this->salt     = (string) env('LEGACY_PASSWORD_SALT', 'salt-do-construtor');
-        $this->provider = new LegacyUserProvider(User::class, 'salt-do-construtor');
+        $this->salt     = (string) env('LEGACY_PASSWORD_SALT', 'constructor-salt');
+        $this->provider = new LegacyUserProvider(User::class, 'constructor-salt');
     }
 
-    public function test_construtor_prioriza_env_com_fallback_para_o_salt_informado(): void
+    public function test_constructor_prioritizes_env_with_fallback_to_the_given_salt(): void
     {
         $property = new \ReflectionProperty(LegacyUserProvider::class, 'salt');
 
         $this->assertSame($this->salt, $property->getValue($this->provider));
     }
 
-    public function test_needs_rehash_sempre_retorna_false(): void
+    public function test_needs_rehash_always_returns_false(): void
     {
-        $this->assertFalse($this->provider->needsRehash(md5('qualquer-coisa')));
+        $this->assertFalse($this->provider->needsRehash(md5('anything')));
         $this->assertFalse($this->provider->needsRehash(''));
         $this->assertFalse($this->provider->needsRehash(password_hash('secret', PASSWORD_BCRYPT)));
     }
 
-    public function test_update_remember_token_e_no_op(): void
+    public function test_update_remember_token_is_a_no_op(): void
     {
         $user                 = new User();
-        $user->remember_token = 'token-original';
+        $user->remember_token = 'original-token';
 
-        $this->provider->updateRememberToken($user, 'token-novo');
+        $this->provider->updateRememberToken($user, 'new-token');
 
-        $this->assertSame('token-original', $user->remember_token);
+        $this->assertSame('original-token', $user->remember_token);
         $this->assertFalse($user->exists);
     }
 
-    public function test_validate_credentials_usa_login_das_credentials(): void
+    public function test_validate_credentials_uses_login_from_credentials(): void
     {
         $user        = new User();
-        $user->login = 'login-do-usuario';
-        $user->senha = md5('login-das-credentials' . $this->salt . 'secret123');
+        $user->login = 'user-login';
+        $user->senha = md5('credentials-login' . $this->salt . 'secret123');
 
         $this->assertTrue($this->provider->validateCredentials($user, [
-            'login'    => 'login-das-credentials',
+            'login'    => 'credentials-login',
             'password' => 'secret123',
         ]));
     }
 
-    public function test_validate_credentials_usa_fallback_para_login_do_usuario(): void
+    public function test_validate_credentials_falls_back_to_user_login(): void
     {
         $user        = new User();
-        $user->login = 'fulano';
-        $user->senha = md5('fulano' . $this->salt . 'secret123');
+        $user->login = 'johndoe';
+        $user->senha = md5('johndoe' . $this->salt . 'secret123');
 
         $this->assertTrue($this->provider->validateCredentials($user, [
             'password' => 'secret123',
         ]));
     }
 
-    public function test_validate_credentials_retorna_false_com_senha_incorreta(): void
+    public function test_validate_credentials_returns_false_with_incorrect_password(): void
     {
         $user        = new User();
-        $user->login = 'fulano';
-        $user->senha = md5('fulano' . $this->salt . 'secret123');
+        $user->login = 'johndoe';
+        $user->senha = md5('johndoe' . $this->salt . 'secret123');
 
         $this->assertFalse($this->provider->validateCredentials($user, [
-            'login'    => 'fulano',
-            'password' => 'senha-errada',
+            'login'    => 'johndoe',
+            'password' => 'wrong-password',
         ]));
     }
 
-    public function test_validate_credentials_retorna_false_com_login_incorreto(): void
+    public function test_validate_credentials_returns_false_with_incorrect_login(): void
     {
         $user        = new User();
-        $user->login = 'fulano';
-        $user->senha = md5('fulano' . $this->salt . 'secret123');
+        $user->login = 'johndoe';
+        $user->senha = md5('johndoe' . $this->salt . 'secret123');
 
         $this->assertFalse($this->provider->validateCredentials($user, [
-            'login'    => 'beltrano',
+            'login'    => 'janedoe',
             'password' => 'secret123',
         ]));
     }
 
-    public function test_validate_credentials_sem_senha_usa_string_vazia(): void
+    public function test_validate_credentials_without_password_uses_empty_string(): void
     {
         $user        = new User();
-        $user->login = 'fulano';
-        $user->senha = md5('fulano' . $this->salt . '');
+        $user->login = 'johndoe';
+        $user->senha = md5('johndoe' . $this->salt . '');
 
         $this->assertTrue($this->provider->validateCredentials($user, [
-            'login' => 'fulano',
+            'login' => 'johndoe',
         ]));
     }
 
-    public function test_retrieve_by_credentials_loga_e_retorna_o_usuario(): void
+    public function test_retrieve_by_credentials_logs_and_returns_the_user(): void
     {
-        $this->createUsuario('fulano');
-        $this->createUsuario('beltrano');
+        $this->createUser('johndoe');
+        $this->createUser('janedoe');
 
         Log::spy();
 
-        $credentials = ['login' => 'beltrano', 'password' => 'secret123'];
+        $credentials = ['login' => 'janedoe', 'password' => 'secret123'];
 
         $found = $this->provider->retrieveByCredentials($credentials);
 
         $this->assertInstanceOf(User::class, $found);
-        $this->assertSame('beltrano', $found->login);
+        $this->assertSame('janedoe', $found->login);
 
         Log::shouldHaveReceived('debug')->once()->with('Legacy Auth retrieveByCredentials', $credentials);
     }
 
-    public function test_retrieve_by_credentials_retorna_null_quando_nao_encontra(): void
+    public function test_retrieve_by_credentials_returns_null_when_not_found(): void
     {
-        $this->createUsuario('fulano');
+        $this->createUser('johndoe');
 
         Log::spy();
 
         $this->assertNull($this->provider->retrieveByCredentials([
-            'login'    => 'inexistente',
+            'login'    => 'nonexistent',
             'password' => 'secret123',
         ]));
     }
 
-    private function createUsuario(string $login): User
+    private function createUser(string $login): User
     {
         $user        = new User();
-        $user->nome  = 'Usuário ' . $login;
+        $user->nome  = 'User ' . $login;
         $user->login = $login;
         $user->email = $login . '@example.com';
         $user->senha = md5($login . $this->salt . 'secret123');

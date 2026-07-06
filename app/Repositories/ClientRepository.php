@@ -22,6 +22,7 @@ readonly class ClientRepository
                 fn (Builder $inner) => $inner
                     ->where('descricao', 'like', '%' . $filters['name'] . '%')
                     ->orWhere('nome_banco', 'like', '%' . $filters['name'] . '%')
+                    ->orWhere('cnpj', 'like', '%' . $filters['name'] . '%')
             ))
             ->when(isset($filters['status']) && $filters['status'] === 'ativo', fn (Builder $query) => $query->where('status', 1))
             ->when(isset($filters['status']) && $filters['status'] === 'inativo', fn (Builder $query) => $query->where(fn (Builder $inner) => $inner->where('status', 0)->orWhereNull('status')))
@@ -43,7 +44,7 @@ readonly class ClientRepository
         });
 
         $items = Client::query()
-            ->with(['companyClient:id,nome_fantasia', 'product:id,nome'])
+            ->with(['companyClient:id,nome_fantasia,cnpj', 'product:id,nome'])
             ->whereKey($payload['ids'])
             ->get()
             ->sortBy(fn (Client $client) => array_search($client->id, $payload['ids'], true))
@@ -72,6 +73,22 @@ readonly class ClientRepository
         return $client;
     }
 
+    public function toggleStatus(Client $client): Client
+    {
+        $client->status = $client->status ? 0 : 1;
+        $client->save();
+
+        return $client;
+    }
+
+    public function updateCnpj(Client $client, string $cnpj): Client
+    {
+        $client->cnpj = $cnpj;
+        $client->save();
+
+        return $client;
+    }
+
     private function fillClient(Client $client, ClientDTO $data, bool $isNew = false): void
     {
         $client->fill([
@@ -87,7 +104,6 @@ readonly class ClientRepository
             'observacao_ativacao'  => $data->activationNote,
         ]);
 
-        // Dados de conexão só são definidos na criação; a edição não os expõe
         if ($isNew) {
             $client->fill([
                 'nome_banco'     => $data->databaseName,
