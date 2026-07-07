@@ -1,0 +1,11 @@
+app/.git
+app/.github
+app/node_modules
+app/vendor
+app/tests
+app/docs
+app/.env
+app/storage/logs/*
+app/storage/framework/cache/*
+app/storage/framework/sessions/*
+app/storage/framework/views/*
