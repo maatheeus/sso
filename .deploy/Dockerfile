@@ -1,4 +1,4 @@
-FROM php:8.4-apache-bookworm
+FROM ubuntu:20.04
 
 ENV DEBIAN_FRONTEND=noninteractive \
     COMPOSER_ALLOW_SUPERUSER=1
@@ -6,49 +6,24 @@ ENV DEBIAN_FRONTEND=noninteractive \
 WORKDIR /var/www/html
 
 RUN set -eux; \
-    rm -f /etc/apt/apt.conf.d/docker-clean; \
-    printf 'APT::Update::Post-Invoke "";\nAPT::Update::Post-Invoke-Success "";\n' > /etc/apt/apt.conf.d/99jenkins-no-post-invoke; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
-        ca-certificates \
-        curl \
-        git \
-        gnupg2 \
-        libfreetype6-dev \
-        libgmp-dev \
-        libicu-dev \
-        libjpeg62-turbo-dev \
-        libmagickwand-dev \
-        libonig-dev \
-        libpng-dev \
-        libpq-dev \
-        libzip-dev \
-        unzip \
-        zip; \
-    docker-php-ext-configure gd --with-freetype --with-jpeg; \
-    docker-php-ext-install -j"$(nproc)" \
-        bcmath \
-        gettext \
-        gd \
-        gmp \
-        intl \
-        mbstring \
-        mysqli \
-        pcntl \
-        pdo \
-        pdo_mysql \
-        pdo_pgsql \
-        pgsql \
-        sockets \
-        zip; \
-    pecl channel-update pecl.php.net; \
-    pecl install redis imagick; \
-    docker-php-ext-enable redis imagick; \
-    a2enmod rewrite headers; \
+        ca-certificates curl gnupg2 software-properties-common lsb-release; \
+    add-apt-repository -y ppa:ondrej/php; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+        apache2 \
+        git unzip zip \
+        php8.4 php8.4-apache2 php8.4-bcmath php8.4-gd php8.4-gmp \
+        php8.4-intl php8.4-mbstring php8.4-mysql php8.4-pgsql \
+        php8.4-zip php8.4-xml php8.4-curl php8.4-redis php8.4-imagick; \
+    a2enmod rewrite headers php8.4; \
+    a2dismod mpm_event || true; \
+    a2enmod mpm_prefork; \
     sed -ri 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf; \
     sed -ri '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf; \
     apt-get clean; \
-    rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /tmp/pear ~/.pearrc
+    rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2.7 /usr/bin/composer /usr/local/bin/composer
 
