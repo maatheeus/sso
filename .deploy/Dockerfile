@@ -1,4 +1,4 @@
-FROM php:8.2-apache-bullseye
+FROM php:8.4-apache-bookworm
 
 ENV DEBIAN_FRONTEND=noninteractive \
     COMPOSER_ALLOW_SUPERUSER=1
