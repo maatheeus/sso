@@ -48,7 +48,8 @@ class LegacyUserProvider extends EloquentUserProvider
 
     public function retrieveByCredentials(array $credentials)
     {
-        \Log::debug('Legacy Auth retrieveByCredentials', $credentials);
+        \Log::debug('Legacy Auth retrieveByCredentials', [
+        'login' => $credentials['login'] ?? null,]);
 
         return parent::retrieveByCredentials($credentials);
     }
