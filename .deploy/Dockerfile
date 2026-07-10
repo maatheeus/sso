@@ -1,3 +1,15 @@
+FROM node:20-bullseye AS assets
+
+WORKDIR /var/www/html
+
+COPY ./app/package*.json ./
+
+RUN npm ci
+
+COPY ./app ./
+
+RUN npm run build
+
 FROM php:8.4-apache-bullseye
 
 ENV DEBIAN_FRONTEND=noninteractive \
@@ -63,6 +75,8 @@ RUN set -eux; \
         --no-scripts
 
 COPY ./app ./
+
+COPY --from=assets /var/www/html/public/build ./public/build
 
 RUN set -eux; \
     mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache; \

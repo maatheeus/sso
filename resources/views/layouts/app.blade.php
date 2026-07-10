@@ -6,7 +6,9 @@
     <title>Centraliza | Inforgeneses</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/favicon.svg') }}">
     <link rel="shortcut icon" href="{{ asset('images/favicon.svg') }}">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @endif
 </head>
 <body class="font-sans antialiased bg-gradient-to-br from-gray-100 to-white min-h-screen">
     <div class="flex flex-col min-h-screen">
