@@ -45,7 +45,6 @@ trait CreatesLegacyTables
                 $table->unsignedInteger('empresas_clientes_id')->nullable();
                 $table->unsignedInteger('produtos_id')->nullable();
                 $table->string('codigo_empresa', 10)->nullable();
-                $table->string('cnpj', 50)->nullable();
                 $table->string('descricao', 50)->nullable();
                 $table->string('nome_banco', 100);
                 $table->string('host', 50)->nullable();

@@ -132,7 +132,7 @@ class InformativeRepositoryTest extends TestCase
 
     public function test_items_load_relations(): void
     {
-        DB::table('empresas_clientes')->insert(['id' => 6, 'nome' => 'Empresa']);
+        DB::table('empresas_clientes')->insert(['id' => 6, 'nome_fantasia' => 'Empresa']);
         DB::table('produtos')->insert(['id' => 5, 'nome' => 'Produto Y']);
         DB::table('tabelas_flex')->insert(['id' => 4, 'nome' => 'Flex', 'descricao' => 'Tabela flex']);
         DB::table('tipo_informativo')->insert(['id' => 3, 'descricao' => 'Aviso', 'sigla' => 'AV', 'status' => 1]);

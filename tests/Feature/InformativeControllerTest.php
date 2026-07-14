@@ -255,7 +255,7 @@ final class InformativeControllerTest extends FeatureTestCase
             InformativeType::create(['descricao' => 'Test Type', 'sigla' => 'TT', 'status' => 1, 'created' => now()]),
             FlexTable::query()->forceCreate(['nome' => 'flex_test', 'descricao' => 'Test Flex Table']),
             Product::query()->forceCreate(['nome' => 'Test Product', 'status' => 1]),
-            CompanyClient::query()->forceCreate(['nome' => 'Test Company', 'status' => 1]),
+            CompanyClient::query()->forceCreate(['nome_fantasia' => 'Test Company', 'status' => 1]),
         ];
     }
 

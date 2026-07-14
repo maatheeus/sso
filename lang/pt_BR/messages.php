@@ -13,9 +13,17 @@ return [
         'created'            => 'Cliente criado com sucesso!',
         'updated'            => 'Cliente atualizado com sucesso!',
         'deleted'            => 'Cliente excluído com sucesso!',
-        'cnpj_updated'       => 'CNPJ atualizado com sucesso!',
         'status_activated'   => 'Cliente ativado com sucesso!',
         'status_deactivated' => 'Cliente inativado com sucesso!',
+    ],
+
+    'client_systems' => [
+        'created'             => 'Sistema criado com sucesso!',
+        'updated'             => 'Sistema atualizado com sucesso!',
+        'deleted'             => 'Sistema excluído com sucesso!',
+        'status_activated'    => 'Sistema ativado com sucesso!',
+        'status_deactivated'  => 'Sistema inativado com sucesso!',
+        'bulk_status_updated' => 'Status dos sistemas atualizado com sucesso!',
     ],
 
     'informatives' => [

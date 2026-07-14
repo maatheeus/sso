@@ -54,7 +54,6 @@ trait CreatesDomainTables
         if (!Schema::hasTable('empresas_clientes')) {
             Schema::create('empresas_clientes', function (Blueprint $table) {
                 $table->increments('id');
-                $table->string('nome', 255)->nullable();
                 $table->string('nome_fantasia', 255)->nullable();
                 $table->string('cnpj', 50)->nullable();
                 $table->unsignedTinyInteger('status')->nullable();

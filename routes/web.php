@@ -3,7 +3,8 @@
 declare(strict_types = 1);
 
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\ClientController;
+use App\Http\Controllers\ClientSystemController;
+use App\Http\Controllers\CompanyClientController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\InformativeController;
 use App\Http\Controllers\InformativeTypeController;
@@ -23,9 +24,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/home', fn () => view('dashboard'))->name('home');
 
     Route::resource('users', UserController::class)->middleware('can:users.view');
-    Route::resource('clients', ClientController::class)->middleware('can:clients.view');
-    Route::patch('/clients/{client}/cnpj', [ClientController::class, 'updateCnpj'])->name('clients.updateCnpj')->middleware('can:clients.view');
-    Route::patch('/clients/{client}/status', [ClientController::class, 'toggleStatus'])->name('clients.toggleStatus')->middleware('can:clients.view');
+    Route::resource('clients', CompanyClientController::class)->middleware('can:clients.view');
+    Route::patch('/clients/{client}/status', [CompanyClientController::class, 'toggleStatus'])->name('clients.toggleStatus')->middleware('can:clients.view');
+    Route::resource('clients.systems', ClientSystemController::class)->scoped()->except('index')->middleware('can:clients.view');
+    Route::patch('/clients/{client}/systems/{system}/status', [ClientSystemController::class, 'toggleStatus'])->name('clients.systems.toggleStatus')->middleware('can:clients.view');
+    Route::post('/clients/{client}/systems/bulk-status', [ClientSystemController::class, 'bulkToggleStatus'])->name('clients.systems.bulkToggleStatus')->middleware('can:clients.view');
     Route::resource('informatives', InformativeController::class)->middleware('can:informatives.view');
     Route::resource('informative-types', InformativeTypeController::class)->middleware('can:informative-types.view');
     Route::resource('faqs', FaqController::class)->middleware('can:faqs.view');
