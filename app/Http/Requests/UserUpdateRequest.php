@@ -18,12 +18,19 @@ class UserUpdateRequest extends FormRequest
 
     public function rules(): array
     {
-        $userId = $this->route('user')?->id;
+        $user   = $this->route('user');
+        $userId = $user?->id;
+
+        $email = ['required', 'email', 'max:255'];
+
+        if ($user === null || $this->input('email') !== $user->email) {
+            $email[] = 'unique:usuarios,email,' . $userId;
+        }
 
         return [
             'name'               => ['required', 'string', 'max:255'],
             'username'           => ['required', 'string', 'max:255'],
-            'email'              => ['required', 'email', 'max:255', 'unique:usuarios,email,' . $userId],
+            'email'              => $email,
             'phone'              => ['required', 'string', 'max:255'],
             'can_access_systems' => ['required', 'in:0,1'],
             'status'             => ['required', 'boolean'],
