@@ -131,7 +131,7 @@ class UserUpdateRequestTest extends TestCase
         $data          = self::validData();
         $data['email'] = 'own@example.com';
 
-        $request = $this->makeRequestWithRoute($user);
+        $request = $this->makeRequestWithRoute($user, $data);
 
         $validator = Validator::make($data, $request->rules(), $request->messages(), $request->attributes());
 
@@ -146,7 +146,7 @@ class UserUpdateRequestTest extends TestCase
         $data          = self::validData();
         $data['email'] = 'other@example.com';
 
-        $request = $this->makeRequestWithRoute($edited);
+        $request = $this->makeRequestWithRoute($edited, $data);
 
         $validator = Validator::make($data, $request->rules(), $request->messages(), $request->attributes());
 
@@ -154,11 +154,29 @@ class UserUpdateRequestTest extends TestCase
         $this->assertSame('Este e-mail já está em uso.', $validator->errors()->first('email'));
     }
 
+    public function test_update_without_changing_email_passes_even_with_legacy_duplicate(): void
+    {
+        $edited = $this->createUser(50, 'shared@example.com');
+        $this->createUser(60, 'shared@example.com');
+
+        $data          = self::validData();
+        $data['email'] = 'shared@example.com';
+
+        $request = $this->makeRequestWithRoute($edited, $data);
+
+        $validator = Validator::make($data, $request->rules(), $request->messages(), $request->attributes());
+
+        $this->assertFalse($validator->fails());
+    }
+
     public function test_email_rule_includes_the_route_users_id(): void
     {
         $user = $this->createUser(50, 'own@example.com');
 
-        $rules = $this->makeRequestWithRoute($user)->rules();
+        $data          = self::validData();
+        $data['email'] = 'changed@example.com';
+
+        $rules = $this->makeRequestWithRoute($user, $data)->rules();
 
         $this->assertContains('unique:usuarios,email,50', $rules['email']);
     }
@@ -221,9 +239,9 @@ class UserUpdateRequestTest extends TestCase
         return User::find($id);
     }
 
-    private function makeRequestWithRoute(User $user): UserUpdateRequest
+    private function makeRequestWithRoute(User $user, array $data = []): UserUpdateRequest
     {
-        $request = UserUpdateRequest::create('/users/' . $user->id, 'PUT');
+        $request = UserUpdateRequest::create('/users/' . $user->id, 'PUT', $data);
 
         $route = new Route('PUT', '/users/{user}', []);
         $route->bind($request);
