@@ -19,8 +19,8 @@ claude-review:
     - npm install -g @anthropic-ai/claude-code
     - claude --version
     - |
-      if [ -z "$ANTHROPIC_API_KEY" ]; then
-        echo "ANTHROPIC_API_KEY não configurada"
+      if [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
+        echo "CLAUDE_CODE_OAUTH_TOKEN não configurada"
         exit 1
       fi
       if [ -z "$GITLAB_TOKEN" ]; then
