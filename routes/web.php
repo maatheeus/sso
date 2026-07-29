@@ -38,6 +38,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('can:database-queries.execute')->group(function () {
         Route::get('/database-queries', [DatabaseQueryController::class, 'index'])->name('database-queries.index');
         Route::post('/database-queries', [DatabaseQueryController::class, 'execute'])->name('database-queries.execute');
+    });
 
     Route::middleware('can:permissions.manage')->group(function () {
         Route::get('/permissions', [PermissionGroupController::class, 'index'])->name('permissions.index');
