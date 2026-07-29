@@ -29,6 +29,18 @@ claude-review:
       fi
 
   script:
+    - |
+      echo "Verificando se este MR já foi revisado anteriormente..."
+
+      EXISTING=$(curl --silent --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_IID/notes?per_page=100" \
+        | jq '[.[] | select(.body | contains("<!-- claude-code-review -->"))] | length')
+
+      if [ "$EXISTING" -gt 0 ]; then
+        echo "Já existe um review do Claude neste MR (rodando só na abertura). Pulando execução."
+        exit 0
+      fi
+
     - echo "Gerando diff do Merge Request..."
     - git diff "$CI_MERGE_REQUEST_DIFF_BASE_SHA" HEAD > review.diff
 
@@ -109,9 +121,9 @@ claude-review:
       SUMMARY=$(jq -r '.summary' review.json)
 
       if [ "$TOTAL" -eq 0 ]; then
-        GENERAL_BODY=$(printf "🤖 **Claude Code Review**\n\n**O que essa mudança faz:**\n%s\n\n✅ Nenhum problema encontrado neste MR." "$SUMMARY")
+        GENERAL_BODY=$(printf "<!-- claude-code-review -->\n🤖 **Claude Code Review**\n\n**O que essa mudança faz:**\n%s\n\n✅ Nenhum problema encontrado neste MR." "$SUMMARY")
       else
-        GENERAL_BODY=$(printf "🤖 **Claude Code Review**\n\n**O que essa mudança faz:**\n%s\n\n📌 %s ponto(s) comentados diretamente nas linhas do diff abaixo." "$SUMMARY" "$TOTAL")
+        GENERAL_BODY=$(printf "<!-- claude-code-review -->\n🤖 **Claude Code Review**\n\n**O que essa mudança faz:**\n%s\n\n📌 %s ponto(s) comentados diretamente nas linhas do diff abaixo." "$SUMMARY" "$TOTAL")
       fi
 
       curl --fail --request POST \
