@@ -5,6 +5,8 @@ declare(strict_types = 1);
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClientSystemController;
 use App\Http\Controllers\CompanyClientController;
+use App\Http\Controllers\ClientController;
+use App\Http\Controllers\DatabaseQueryController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\InformativeController;
 use App\Http\Controllers\InformativeTypeController;
@@ -32,6 +34,10 @@ Route::middleware('auth')->group(function () {
     Route::resource('informatives', InformativeController::class)->middleware('can:informatives.view');
     Route::resource('informative-types', InformativeTypeController::class)->middleware('can:informative-types.view');
     Route::resource('faqs', FaqController::class)->middleware('can:faqs.view');
+
+    Route::middleware('can:database-queries.execute')->group(function () {
+        Route::get('/database-queries', [DatabaseQueryController::class, 'index'])->name('database-queries.index');
+        Route::post('/database-queries', [DatabaseQueryController::class, 'execute'])->name('database-queries.execute');
 
     Route::middleware('can:permissions.manage')->group(function () {
         Route::get('/permissions', [PermissionGroupController::class, 'index'])->name('permissions.index');
