@@ -32,9 +32,16 @@ claude-review:
     - |
       echo "Verificando se este MR já foi revisado anteriormente..."
 
-      EXISTING=$(curl --silent --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_IID/notes?per_page=100" \
-        | jq '[.[] | select(.body | contains("<!-- claude-code-review -->"))] | length')
+      NOTES_RESPONSE=$(curl --silent --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_IID/notes?per_page=100")
+
+      if ! echo "$NOTES_RESPONSE" | jq -e 'type == "array"' >/dev/null 2>&1; then
+        echo "Erro ao consultar notes do MR (verifique escopo/permissão do GITLAB_TOKEN):"
+        echo "$NOTES_RESPONSE"
+        exit 1
+      fi
+
+      EXISTING=$(echo "$NOTES_RESPONSE" | jq '[.[] | select(.body | contains("<!-- claude-code-review -->"))] | length')
 
       if [ "$EXISTING" -gt 0 ]; then
         echo "Já existe um review do Claude neste MR (rodando só na abertura). Pulando execução."
@@ -100,8 +107,21 @@ claude-review:
       Não escreva explicações fora do JSON.
       EOF
 
-    - echo "Executando Claude..."
-    - cat review.diff | claude -p "$(cat review-prompt.txt)" --allowedTools "Read,Grep,Glob" > review.json
+    - |
+      echo "Executando Claude..."
+      set +e
+      cat review.diff | claude -p "$(cat review-prompt.txt)" --allowedTools "Read,Grep,Glob" > review.json 2> claude_stderr.log
+      CLAUDE_EXIT=$?
+      set -e
+
+      if [ $CLAUDE_EXIT -ne 0 ]; then
+        echo "Claude saiu com código $CLAUDE_EXIT"
+        echo "--- stderr do claude ---"
+        cat claude_stderr.log
+        echo "--- stdout do claude (review.json) ---"
+        cat review.json
+        exit 1
+      fi
 
     - echo "Validando JSON..."
     - |
