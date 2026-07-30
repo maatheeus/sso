@@ -58,9 +58,6 @@ claude-review:
       cat << 'EOF' > review-prompt.txt
       Você é um revisor de código especialista.
 
-      Antes de revisar leia o arquivo CLAUDE.md do projeto.
-      O CLAUDE.md contém as regras arquiteturais, padrões de código e decisões técnicas do projeto.
-
       Analise o DIFF fornecido via entrada padrão (STDIN) e utilize as ferramentas para ler os arquivos se necessário.
       Analise SOMENTE os arquivos presentes no diff.
 
