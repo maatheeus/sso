@@ -101,27 +101,78 @@ claude-review:
 
       Caso não encontre problemas: "issues" deve ser um array vazio ([]),
       mas "summary" deve sempre ser preenchido.
+      EOF
 
-      Não use markdown.
-      Não use blocos de código.
-      Não escreva explicações fora do JSON.
+    - |
+      cat << 'EOF' > review-schema.json
+      {
+        "type": "object",
+        "properties": {
+          "summary": { "type": "string" },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": { "type": "string" },
+                "line": { "type": "integer" },
+                "severity": {
+                  "type": "string",
+                  "enum": ["critical", "important", "attention", "suggestion", "info"]
+                },
+                "title": { "type": "string" },
+                "comment": { "type": "string" }
+              },
+              "required": ["file", "line", "severity", "title", "comment"]
+            }
+          }
+        },
+        "required": ["summary", "issues"]
+      }
       EOF
 
     - |
       echo "Executando Claude..."
-      set +e
-      cat review.diff | claude -p "$(cat review-prompt.txt)" --allowedTools "Read,Grep,Glob" > review.json 2> claude_stderr.log
-      CLAUDE_EXIT=$?
-      set -e
 
-      if [ $CLAUDE_EXIT -ne 0 ]; then
-        echo "Claude saiu com código $CLAUDE_EXIT"
+      MAX_ATTEMPTS=3
+      ATTEMPT=1
+      CLAUDE_OK=0
+
+      while [ $ATTEMPT -le $MAX_ATTEMPTS ]; do
+        echo "Tentativa $ATTEMPT de $MAX_ATTEMPTS..."
+
+        set +e
+        cat review.diff | claude -p "$(cat review-prompt.txt)" \
+          --allowedTools "Read,Grep,Glob" \
+          --output-format json \
+          --json-schema "$(cat review-schema.json)" \
+          --model claude-sonnet-5 \
+          --fallback-model claude-opus-5,claude-haiku-4-5-20251001 \
+          > claude_response.json 2> claude_stderr.log
+        CLAUDE_EXIT=$?
+        set -e
+
+        if [ $CLAUDE_EXIT -eq 0 ] && jq -e '.is_error == false and .structured_output != null' claude_response.json >/dev/null 2>&1; then
+          CLAUDE_OK=1
+          break
+        fi
+
+        echo "Falha na tentativa $ATTEMPT (exit=$CLAUDE_EXIT):"
         echo "--- stderr do claude ---"
-        cat claude_stderr.log
-        echo "--- stdout do claude (review.json) ---"
-        cat review.json
+        cat claude_stderr.log || true
+        echo "--- resposta do claude ---"
+        cat claude_response.json || true
+
+        ATTEMPT=$((ATTEMPT + 1))
+        [ $ATTEMPT -le $MAX_ATTEMPTS ] && sleep $((ATTEMPT * 10))
+      done
+
+      if [ $CLAUDE_OK -ne 1 ]; then
+        echo "Claude falhou após $MAX_ATTEMPTS tentativas."
         exit 1
       fi
+
+      jq '.structured_output' claude_response.json > review.json
 
     - echo "Validando JSON..."
     - |
